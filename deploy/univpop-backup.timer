@@ -1,0 +1,11 @@
+# /etc/systemd/system/univpop-backup.timer
+# Every 6 hours: with 60 copies kept, that is the last 15 days.
+[Unit]
+Description=Calendrier : sauvegarde toutes les 6 heures
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:10:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

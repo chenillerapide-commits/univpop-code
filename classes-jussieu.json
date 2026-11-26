@@ -1,0 +1,24 @@
+[
+ {
+  "title": "Introduction à la sociologie",
+  "date": "2026-01-12",
+  "start": "10:00",
+  "end": "12:00",
+  "place": "Atrium",
+  "room": "101",
+  "host": "Camille",
+  "contact": "",
+  "notes": "Exemple : remplacez ce fichier par les cours de votre université, ou videz-le."
+ },
+ {
+  "title": "Tutorat de mathématiques",
+  "date": "2026-01-12",
+  "start": "14:00",
+  "end": "16:00",
+  "place": "Atrium",
+  "room": "102",
+  "host": "",
+  "contact": "",
+  "notes": ""
+ }
+]

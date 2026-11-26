@@ -1,0 +1,14 @@
+# /etc/systemd/system/univpop-shield.service
+# Puts the shield back at every start of the machine: one address cannot take the whole web server (deploy/shield.py).
+[Unit]
+Description=Univpop : le bouclier du serveur web
+Before=nginx.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/univpop-shield
+ExecStop=/usr/local/sbin/univpop-shield --off
+
+[Install]
+WantedBy=multi-user.target

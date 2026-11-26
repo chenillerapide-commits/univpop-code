@@ -1,0 +1,15 @@
+# /etc/systemd/system/univpop-backup.service
+# Saves a dated copy of everything (the wall and the calendar) in /var/lib/univpop/backups (the 60 newest are kept).
+[Unit]
+Description=Univpop : sauvegarde
+
+[Service]
+Type=oneshot
+User=univpop
+WorkingDirectory=/opt/univpop
+ExecStart=/usr/bin/python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --backup /var/lib/univpop/backups
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/univpop

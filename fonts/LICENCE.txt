@@ -1,0 +1,5 @@
+Anton — Copyright The Anton Project Authors (https://github.com/googlefonts/AntonFont)
+Barlow Semi Condensed — Copyright The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Both are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Latin subsets as distributed by Google Fonts.

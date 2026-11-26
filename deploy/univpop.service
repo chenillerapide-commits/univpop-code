@@ -1,0 +1,21 @@
+# /etc/systemd/system/univpop.service
+# Keeps the site running and restarts it after a crash or a reboot.
+[Unit]
+Description=Univpop : le site des universités populaires
+After=network.target
+
+[Service]
+User=univpop
+WorkingDirectory=/opt/univpop
+ExecStart=/usr/bin/python3 /opt/univpop/server.py --host 127.0.0.1 --port 8000 --db /var/lib/univpop/data.sqlite --trust-proxy
+Restart=always
+RestartSec=2
+# the service can write its database and nothing else
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/univpop
+
+[Install]
+WantedBy=multi-user.target

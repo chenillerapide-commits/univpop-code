@@ -1,0 +1,14 @@
+{
+ "id": "exemple",
+ "title": "Exemple de note de mise à jour",
+ "items": [
+  {
+   "t": "Une nouveauté",
+   "w": "Où la trouver",
+   "l": [
+    "Ce que la mise à jour change, en une ou deux lignes."
+   ],
+   "img": []
+  }
+ ]
+}

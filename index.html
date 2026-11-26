@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141210">
+<meta name="color-scheme" content="only light">
+<title>Univpop</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Cpath d='M17 0h15v32H7z' fill='%23cf2a1c'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(/fonts/anton-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:400;font-display:swap;src:url(/fonts/barlow-semi-condensed-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(/fonts/barlow-semi-condensed-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(/fonts/barlow-semi-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-semi-condensed-700.woff2) format("woff2")}
+/* The page of a university: newsprint, black and red bands, hard edges, heavy condensed type, a diagonal
+   cut. It opens on a wall of cubes and rectangles: every post and every link is a block; the plain lists
+   are one tap away, and so is the calendar (calendrier.html, the same look). */
+:root{
+  --paper:#e8e1d1; --field:#f4efe3; --ink:#141210; --mute:#6d675b; --faint:rgba(20,18,16,.16);
+  --red:#cf2a1c; --on-red:#fff5e6;
+  --teal:#1d5b6e; --plum:#7b2f6b; --ochre:#d39400;    /* plum: Instagram; ochre: the band above the header */
+  --leaf:#3d6b2a;                                     /* a class of the calendar, on the wall */
+  --green:#2f6b2a;                                    /* a link inside a text; darker than the calendar's green, to read well as text */
+  color-scheme:only light;                            /* one look, day and night */
+  --display:"Anton","Arial Narrow",Impact,sans-serif;
+  --text:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font:500 15px/1.3 var(--text);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;border-radius:0}
+a{color:inherit}
+h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:square;stroke-linejoin:miter;flex:none;display:block}
+#app{max-width:640px;margin:0 auto;padding-bottom:36px}
+body.bar #app{padding-bottom:96px}                    /* under the bottom bar */
+
+/* masthead */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper)}
+.mast{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:var(--paper);padding:8px var(--gr) 8px var(--gl);min-height:56px;overflow:hidden}
+.mast::after{content:"";position:absolute;inset:0 0 0 auto;width:calc(150px + var(--gr));background:var(--red);clip-path:polygon(30px 0,100% 0,100% 100%,0 100%)}
+.month{position:relative;z-index:1;min-width:0;display:flex;align-items:center;gap:6px;font:400 30px/1.25 var(--display);text-transform:uppercase;letter-spacing:.01em;text-decoration:none;white-space:nowrap;overflow:hidden}
+.month span{overflow:hidden;text-overflow:ellipsis}
+.mast h1{position:relative;z-index:1;flex:none;margin:0;font:400 22px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--on-red);padding-left:34px;white-space:nowrap}
+.tabs{display:flex;align-items:stretch;padding:0 var(--gr) 0 var(--gl);border-bottom:3px solid var(--ink);overflow-x:auto;scrollbar-width:none}
+.tabs:has(>.glass){padding-right:0}                   /* more tabs than fit: the row slides, and the magnifier stays at its right end */
+.tabs::-webkit-scrollbar{display:none}
+.tabs>*{position:relative;font:700 12px var(--text);text-transform:uppercase;letter-spacing:.09em;padding:19px 0 16px;margin-right:16px;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;text-decoration:none}
+.tabs>.on{color:var(--ink);border-color:var(--red)}
+.tabs>:not(.glass)::after{content:"";position:absolute;inset:0 -8px -3px}   /* a tap between two tabs lands on the nearest one */
+.tabs>.glass{z-index:1}
+.tabs>.glass{position:sticky;right:0;flex:none;display:flex;align-items:center;justify-content:flex-end;min-width:44px;margin:0 0 0 auto;padding:0 var(--gr) 0 0;color:var(--ink);background:var(--paper)}
+.tabs>a:nth-last-child(2):not(:first-child){margin-right:8px}
+@media (max-width:400px){.tabs:has(>.glass)>a:not(.glass){margin-right:13px}.tabs>a:nth-last-child(2):not(:first-child){margin-right:6px}}   /* a phone of 390 px: the four tabs and the magnifier fit */
+
+/* the wall: cubes and rectangles. Admins see, in a square on the top right, the importance each one was given. */
+main{padding:14px var(--gr) 0 var(--gl)}
+.wall{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));grid-auto-rows:var(--row,85px);gap:6px}   /* a row is half a column: two of them make a cube */
+.bk{position:relative;min-width:0;overflow:hidden;contain:strict;--bg:var(--field);--fg:var(--ink);--nb:var(--ink);--nf:var(--paper);background:var(--bg);color:var(--fg)}
+.bk.field{box-shadow:inset 0 0 0 4px var(--ink)}
+.bk.red{--bg:var(--red);--fg:var(--on-red)}
+.bk.ink{--bg:var(--ink);--fg:var(--paper);--nb:var(--red);--nf:var(--on-red)}
+.bk.teal{--bg:var(--teal);--fg:var(--paper)}
+.bk.plum{--bg:var(--plum);--fg:var(--paper)}
+.bk.leaf{--bg:var(--leaf);--fg:var(--paper)}
+.bk.cut{clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),0 100%)}
+.bk.fill{background:repeating-linear-gradient(-45deg,var(--red) 0 12px,var(--ink) 12px 24px)}
+.bk .in{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px 12px 10px;color:inherit;text-decoration:none}
+body.adm .bk .in{padding-top:44px}                  /* the pencil on the left, the importance on the right */
+.bk.cut .in{padding-bottom:32px}
+.bk.low .in{padding:8px 10px}
+.bk.low .tt{align-items:center}
+.bk.low .mt{margin-top:3px}
+body.adm .bk.low .in{padding:8px 46px}               /* a strip: the title between the two, not under them */
+.lv{position:absolute;top:0;right:0;width:36px;height:36px;display:grid;place-items:center;background:var(--nb);color:var(--nf);font:400 22px/1 var(--display)}
+.bk .tg{flex:none;display:flex;gap:4px;margin-bottom:6px}
+body.adm .bk:not(.low) .tg{position:absolute;top:10px;left:46px;margin:0}
+.bk.low .tg{margin-bottom:3px}
+.bk .tag{margin:0;background:var(--fg);color:var(--bg)}
+.tt{flex:1;min-height:0;display:flex;align-items:flex-end}
+.tt b{display:block;width:100%;font:400 var(--fs,20px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}  /* 1.1: room for the accents of capitals */
+.tt.brk b{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.ex{flex:none;margin-top:8px;font:500 14.5px/1.3 var(--text);opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ex.two{-webkit-line-clamp:2}
+.mt{flex:none;margin-top:6px;font:700 11px/1.3 var(--text);text-transform:uppercase;letter-spacing:.08em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk.off .in{opacity:.45}
+.wh{flex:none;display:flex;flex-direction:column;gap:2px;margin-bottom:8px;font:400 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}   /* a class: its day and time, then its place, never cut */
+.wh span:first-child{align-self:flex-start;padding:3px 6px;background:var(--fg);color:var(--bg)}
+.wh span+span{font-size:16px;opacity:.9;overflow-wrap:anywhere}
+a.in:active .tt{opacity:.6}
+a.in:focus-visible{outline:3px solid var(--fg);outline-offset:-6px}
+@media (hover:hover){a.in:hover .tt b{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em}}
+.bk .ed{position:absolute;top:4px;left:4px;margin:0;width:36px;height:36px;background:var(--bg);color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}
+.wall.sm{gap:5px;grid-auto-rows:5px}                  /* a phone: six thin columns and thin rows, each block cut to its title (packSm) */
+.wall.sm .in{padding:8px 9px 7px}
+.wall.sm .bk[data-w="2"] .mt{display:none}
+.wall.sm .mt{margin-top:4px;font-size:10px;line-height:1.3;letter-spacing:.06em}
+.wall.sm .ex{margin-top:5px;font-size:13px;line-height:1.25}
+.wall.sm .tg{margin-bottom:3px}
+.wall.sm .wh{gap:1px;margin-bottom:5px;font-size:14.5px}
+.wall.sm .wh span:first-child{padding:2px 4px}
+.wall.sm .wh span+span{font-size:12.5px}
+.wall.sm .bk.cut{clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),0 100%)}
+.wall.sm .bk.cut .in{padding-bottom:16px}
+.wall.sm .bk.field{box-shadow:inset 0 0 0 3px var(--ink)}
+body.adm .wall.sm .in{padding-top:28px}
+body.adm .wall.sm .leaf .in{padding-top:8px}          /* a class has no pencil and no number above it */
+body.adm .wall.sm .tg{top:6px;left:30px}
+.wall.sm .ed,.wall.sm .lv{width:24px;height:24px}
+.wall.sm .ed{top:2px;left:2px}
+.wall.sm .ed svg{width:14px;height:14px}
+.wall.sm .lv{font-size:15px}
+.next{flex:none;width:100%;margin-top:6px}
+.grow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px var(--gr) 7px var(--gl);font:700 12.5px/1.2 var(--text);text-transform:uppercase;letter-spacing:.07em;text-align:center;color:var(--ink);background:var(--ochre);text-decoration:none}   /* above the header: it scrolls away */
+.grow svg{width:15px;height:15px}
+.ct{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-bottom:10px;padding:10px 12px;background:var(--ochre);color:var(--ink);text-decoration:none;font:700 12.5px/1.2 var(--text);text-transform:uppercase;letter-spacing:.07em}
+.ct b{font:700 15px/1.2 var(--text);text-transform:none;letter-spacing:0;user-select:all;overflow-wrap:anywhere}
+#k-note{min-height:0;height:112px}
+.hp{position:absolute!important;left:-9999px;width:1px!important;height:1px;opacity:0}
+.qrb{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:auto;color:inherit}
+
+/* the lists: everything, plainly, and a field to look for a word */
+.seek{position:relative;margin-bottom:10px}
+.seek svg{position:absolute;left:10px;top:12px;pointer-events:none}
+.f.seek input{padding-left:40px}
+.seek input::placeholder{color:var(--mute);opacity:1}
+.seek input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+mark{background:var(--red);color:var(--on-red)}
+.chips{display:flex;gap:6px;margin:0 calc(-1*var(--gr)) 14px calc(-1*var(--gl));padding:0 var(--gr) 0 var(--gl);overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:flex;align-items:center;height:40px;padding:0 12px;font:700 12px var(--text);text-transform:uppercase;letter-spacing:.09em;text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 2px var(--ink)}
+.chips a.on{background:var(--ink);color:var(--paper)}
+.cols>section+section{margin-top:22px}
+.sub{display:flex;align-items:baseline;gap:8px;padding:16px 0 5px;border-bottom:3px solid var(--ink);font:700 12px var(--text);text-transform:uppercase;letter-spacing:.09em}
+.sub span{margin-left:auto;color:var(--mute)}
+.band+.sub{padding-top:12px}
+.band.law{position:static;margin-top:22px;text-decoration:none}
+.band.law span{font-size:18px;opacity:1}
+.band{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,96px));z-index:2;display:flex;align-items:center;gap:10px;min-height:44px;margin:0 calc(-1*var(--gr)) 0 calc(-1*var(--gl));padding:0 var(--gr) 0 calc(var(--gl) - 10px);border-left:10px solid var(--k,var(--ink));background:var(--ink);color:var(--paper);font:400 21px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.band span{margin-left:auto;font:600 12px var(--text);letter-spacing:.04em;opacity:.7}
+/* ---------- figures: /jussieu?stats. Blocks of colour, as on the wall. Each chart is one series, named by its title:
+   a colour is the look of its block, it tells nothing that a word does not also say ---------- */
+.figs{display:grid;gap:6px}
+.sts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.st,.ch{--bg:var(--ink);--fg:var(--paper);--bar:var(--red);--hi:var(--paper);min-width:0;background:var(--bg);color:var(--fg)}
+.k-red{--bg:var(--red);--fg:var(--on-red);--bar:var(--ink);--hi:var(--on-red)}
+.k-teal{--bg:var(--teal);--bar:var(--paper);--hi:var(--ochre)}
+.k-plum{--bg:var(--plum);--bar:var(--paper);--hi:var(--ochre)}
+.k-ochre{--bg:var(--ochre);--fg:var(--ink);--bar:var(--ink);--hi:var(--red)}
+.k-leaf{--bg:var(--leaf);--bar:var(--paper);--hi:var(--ochre)}
+.st{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;min-height:136px;padding:12px 12px 11px;container-type:inline-size}
+/* a number is as big as its tile allows: --w is its width in ems (see emOf), so 3 digits and 5 digits both fill the tile and neither spills.
+   The first size is for a browser without container units: two tiles a row, or three (below) */
+.st b{font:400 56px/.9 var(--display);letter-spacing:0;white-space:nowrap;font-size:min(112px,calc((50vw - 46px)/var(--w)/1.05));font-size:min(112px,calc(100cqw/var(--w)/1.05))}
+.st span{font:700 13px/1.15 var(--text);text-transform:uppercase;letter-spacing:.08em}
+.st small{font:600 12px/1.2 var(--text);opacity:.85}
+.ch{padding:14px 12px 12px}
+.ch h2{margin:0;font:400 clamp(27px,7.4vw,44px)/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.ch h2 small{margin-left:10px;font:400 .62em/1 var(--display);opacity:.8}
+.lg{display:flex;gap:16px;margin:9px 0 0;font:700 12px var(--text);text-transform:uppercase;letter-spacing:.07em}
+.lg i{display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--bar);vertical-align:-1px}
+.lg i.o{background:none;box-shadow:inset 0 0 0 2px var(--fg)}
+.tipl{margin:7px 0 0;min-height:19px;font:700 15px/1.25 var(--text)}
+.chs{overflow-x:auto;scrollbar-width:none;padding:24px 0 26px}   /* room for the number above the tallest bar, and for the days under the line */
+.chs::-webkit-scrollbar{display:none}
+.plot{position:relative;display:flex;align-items:flex-end;gap:2px;height:clamp(230px,46vh,460px);min-width:calc(var(--n)*9px);border-bottom:3px solid var(--fg)}
+.plot::before{content:"";position:absolute;inset:0 0 50% 0;border:solid var(--fg);border-width:1px 0;opacity:.22;pointer-events:none}
+.plot .b{position:relative;flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end}
+.plot .b i{display:block;width:100%;height:var(--h);background:var(--bar)}
+.plot .b.soft i{background:none;box-shadow:inset 0 0 0 2px var(--fg)}                  /* a day to come: hollow */
+.plot .b:hover i,.plot .b.on i{background:var(--hi);box-shadow:none}
+.plot .pk,.plot .dl{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.plot .pk{bottom:calc(var(--h) + 4px);font:400 18px/1 var(--display)}                   /* the tallest bar says its number */
+.plot .dl{top:calc(100% + 9px);font:700 11px/1 var(--text);text-transform:uppercase;letter-spacing:.05em;opacity:.85}
+.plot .dl.nowt{opacity:1}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:3px 10px;margin-top:13px}
+.hb span{font:700 17px/1.15 var(--text);overflow-wrap:anywhere}
+.hb b{font:400 30px/.9 var(--display)}
+.hb i{grid-column:1/-1;display:block;height:24px;min-width:4px;background:var(--bar)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (min-width:700px){
+  .sts{grid-template-columns:repeat(3,minmax(0,1fr))}.st{min-height:180px;padding:16px}
+  .st b{font-size:min(132px,calc((min(100vw,1320px)/3 - 50px)/var(--w)/1.05));font-size:min(132px,calc(100cqw/var(--w)/1.05))}
+  .ch{padding:18px 16px 14px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}
+}
+@media (max-width:699px){.duo{display:grid;gap:6px}}
+/* the working groups: /jussieu?groupes. A card each, edged with the colour of its state */
+.tabs b{display:inline-block;min-width:17px;margin-left:5px;padding:2px 4px;font:400 12px/13px var(--display);letter-spacing:0;text-align:center;background:var(--red);color:var(--on-red);vertical-align:1px}
+.tms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:6px;align-items:start}
+.tms+.sec,.go+.sec{margin-top:18px}
+.tm{--k:var(--red);min-width:0;display:flex;flex-direction:column;gap:9px;padding:13px 12px 11px 14px;background:var(--field);border-left:10px solid var(--k)}
+.tm.s-complet{--k:var(--ochre)}
+.tm.s-termine{--k:var(--mute)}
+.tm.s-termine>:not(.acts){opacity:.55}
+.tm.wt{--k:var(--ink)}
+.tm h3{font:400 25px/1.1 var(--display);text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.tm h3.lg2{font-size:20px}
+.tm h3 .tag{margin:0 0 0 8px;vertical-align:4px;background:var(--k);color:var(--paper)}
+.tm.s-complet h3 .tag{color:var(--ink)}
+.tm .tb{font:500 16px/1.42 var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.tm .tb.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tm .tb a,.tm .tl a{color:var(--green);font-weight:600;text-underline-offset:3px}
+.tm .mo{align-self:flex-start;margin:-4px 0 0;padding:4px 0;font:700 12px var(--text);text-transform:uppercase;letter-spacing:.09em;text-decoration:underline;text-underline-offset:3px}
+.tm .tl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:baseline;padding-top:8px;border-top:1px solid var(--faint)}
+.tm .tl small{font:700 11px/1.3 var(--text);text-transform:uppercase;letter-spacing:.09em;color:var(--mute)}
+.tm .tl span{font:600 15.5px/1.35 var(--text);overflow-wrap:anywhere}
+.tm .acts{margin-top:2px}
+.tm .acts:empty{display:none}
+.tm .who{margin:0}
+.pick.three label span{justify-content:center}
+/* the poster: the page's address as a QR code, to print */
+.poster{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:26px;text-align:center}
+.poster .qr{width:min(78vw,340px);aspect-ratio:1;background:#fff;box-shadow:0 0 0 3px var(--ink)}
+.poster .qr svg{display:block;width:100%;height:100%}
+.poster .adr{font:400 30px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.poster .btn{flex:none;width:min(78vw,340px)}
+.row{display:flex;align-items:stretch;border-top:1px solid var(--faint)}
+.band+.row,.sub+.row{border-top:0}
+/* a link out: Instagram, another site */
+.nt{flex:1;min-width:0;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;text-decoration:none}
+.nt .g{width:54px;height:54px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:400 24px/1 var(--display)}
+.nt.ig .g{background:var(--plum)}
+.nt.out .g{background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 4px var(--ink)}   /* a link is paper, as on the wall */
+.nt .b{min-width:0;display:flex;flex-direction:column;gap:1px}
+.nt strong,.it strong{font:700 16.5px/1.2 var(--text);overflow-wrap:anywhere}
+.nt .m,.it .m{font:600 13px/1.25 var(--text);color:var(--mute);overflow-wrap:anywhere}
+/* something to read: a compte rendu, an article */
+.it{flex:1;min-width:0;display:grid;grid-template-columns:52px minmax(0,1fr);padding:8px 0 9px;align-items:start;text-decoration:none}
+.it .t{display:flex;flex-direction:column}
+.it .t b{font:400 24px/1.05 var(--display)}
+.it .t i{font:600 12px var(--text);font-style:normal;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.it .b{display:flex;flex-direction:column;gap:2px;border-left:5px solid var(--k);padding-left:9px;min-width:0}
+.it .n{font:400 14px/1.35 var(--text);color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt:active,.it:active{background:var(--faint)}
+@media (hover:hover){.nt:hover strong,.it:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}}
+.ed{flex:none;align-self:center;width:40px;height:40px;margin-left:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--ink)}
+.ed svg{width:16px;height:16px}
+.tag{display:inline-block;margin-left:6px;font:700 10px/1 var(--text);text-transform:uppercase;letter-spacing:.08em;background:var(--red);color:var(--on-red);padding:3px 5px;vertical-align:2px}
+.none{margin:0;padding:26px 0;font:600 14px var(--text);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;text-align:center}
+.sk{height:60px;margin:0 0 12px;background:repeating-linear-gradient(-45deg,var(--faint) 0 6px,transparent 6px 12px);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.35}}
+
+/* one text, in full */
+.hero{background:var(--ink);color:var(--paper);border-left:10px solid var(--k);padding:16px 16px 34px;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),0 100%)}
+.hero small{display:block;margin-bottom:8px;font:700 12px var(--text);text-transform:uppercase;letter-spacing:.12em;opacity:.7}
+.hero h2{margin:0 0 10px;font:400 32px/1.12 var(--display);text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.hero p{font:600 15.5px/1.4 var(--text)}
+.hero p::first-letter{text-transform:uppercase}
+.body{padding:4px 0 2px;font:500 17.5px/1.5 var(--text)}
+.body p{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.body h3{margin:22px 0 8px;padding-top:8px;border-top:3px solid var(--ink);font:400 21px/1.15 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.body h3:first-child{margin-top:4px}
+.body a{color:var(--green);font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+.who{margin:10px 0 0;font:500 13.5px/1.4 var(--text);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;padding-top:10px;border-top:3px solid var(--ink)}
+.pn a{display:flex;flex-direction:column;gap:2px;min-width:0;text-decoration:none}
+.pn .nx{grid-column:2;text-align:right}
+.pn small{font:700 11px var(--text);text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.pn b{font:700 15px/1.2 var(--text);overflow-wrap:anywhere}
+
+/* buttons */
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;height:52px;padding:0 18px;font:700 14px var(--text);text-transform:uppercase;letter-spacing:.1em;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;min-width:0}
+.btn>span{overflow:hidden;text-overflow:ellipsis}
+.btn:active{background:var(--red);color:var(--on-red)}
+.btn.out{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.dg{flex:0 0 auto;background:none;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.btn.dg.arm{background:var(--red);color:var(--on-red)}
+.btn.sm{flex:0 0 auto;height:38px;padding:0 12px;font-size:12px}
+.lnk{display:block;margin:6px auto 0;padding:10px 12px;background:none;border:0;color:var(--mute);font:600 13px var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lnk.arm{color:var(--red);font-weight:700}
+.wait{opacity:.55;pointer-events:none}
+.shake{animation:shake .38s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+/* bottom bar, admins only */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:1fr 64px 1fr;background:var(--ink);color:var(--paper);padding:0 var(--gr) env(safe-area-inset-bottom,0px) var(--gl);-webkit-user-select:none;user-select:none}
+#nav button,#nav a{height:54px;font:700 12.5px var(--text);text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);border-top:4px solid transparent;text-decoration:none}
+#nav .on{color:var(--paper);border-top-color:var(--red)}
+#nav .add{height:64px;margin-top:-10px;background:var(--red);color:var(--on-red);border:0}
+#nav .add svg{width:26px;height:26px;stroke-width:3.6}
+#nav b{font:400 14px/20px var(--display);min-width:20px;height:20px;padding:0 4px;background:var(--red);color:var(--on-red);text-align:center}
+#nav.two{grid-template-columns:1fr 1fr}
+#nav.gs{display:flex}                                /* the rubriques of the list that is shown; more than fit: they slide */
+#nav .gsc{flex:1 1 0;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+#nav .gsc::-webkit-scrollbar{display:none}
+#nav .gsc a{flex:1 0 0;min-width:104px;padding:0 8px;text-align:center}
+#nav .gsc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15;overflow-wrap:anywhere}
+#nav.gs .add{flex:none;width:64px}
+
+/* sheet */
+.wrap{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.back{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fade .2s;transition:opacity .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:relative;width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;background:var(--paper);border-top:6px solid var(--red);padding:0 var(--gr) calc(env(safe-area-inset-bottom,0px) + 18px) var(--gl);animation:up .26s cubic-bezier(.2,.9,.25,1);overscroll-behavior:contain}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{position:sticky;top:0;height:26px;display:grid;place-items:center;background:var(--paper);z-index:2;touch-action:none;cursor:grab}
+.grab::before{content:"";width:54px;height:4px;background:var(--ink)}
+.choose{display:grid;gap:8px}
+.choose button{display:flex;flex-direction:column;gap:3px;padding:15px 14px;background:var(--ink);color:var(--paper);border-left:10px solid var(--k)}
+.choose button:active{background:var(--red)}
+.choose b{font:400 24px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+
+/* form */
+.ft{margin:2px 0 12px;font:400 24px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.f{display:block;margin-bottom:11px;min-width:0}
+.f span{display:block;font:700 11px var(--text);text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-bottom:3px}
+.f input,.f textarea{display:block;width:100%;min-width:0;min-height:44px;font:600 16px/1.3 var(--text);color:var(--ink);background:var(--field);border:0;border-bottom:3px solid var(--ink);border-radius:0;padding:9px 8px;margin:0;outline:0;text-align:left;-webkit-appearance:none;appearance:none}
+.f textarea{resize:vertical;min-height:38vh;font-weight:500;line-height:1.4}
+.f textarea.sm{min-height:96px}
+.f input:focus,.f textarea:focus{border-color:var(--red)}
+.f.big input{font-size:19px;font-weight:700}
+.f.bad span{color:var(--red)}.f.bad input,.f.bad textarea,.f.bad select{border-color:var(--red)}
+.f select{display:block;width:100%;min-width:0;min-height:47px;font:600 16px/1.3 var(--text);color:var(--ink);background:var(--field);border:0;border-bottom:3px solid var(--ink);border-radius:0;padding:9px 36px 9px 8px;margin:0;outline:0;text-overflow:ellipsis;-webkit-appearance:none;appearance:none}
+.f select:focus{border-color:var(--red)}
+.f.sel{position:relative}
+.f.sel::after{content:"";position:absolute;right:15px;bottom:21px;width:8px;height:8px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
+.f2{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin:-5px 0 11px}   /* the groups there already are: one tap */
+.pdf label,.pdf .has{position:relative;display:flex;align-items:center;gap:8px;min-height:44px}
+.pdf label{flex:none;justify-content:center;height:44px;cursor:pointer}
+.pdf label:focus-within{outline:3px solid var(--red);outline-offset:1px}
+.pdf input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;cursor:pointer}
+.pdf .has{padding-left:10px;box-shadow:inset 0 0 0 2px var(--ink)}
+.pdf .has b{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font:700 15px/1.2 var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pdf .has .btn{height:44px}
+.go{width:100%;margin-top:4px}
+.pick{border:0;padding:0;margin:0 0 11px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-width:0}
+.pick legend{padding:0;font:700 11px var(--text);text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-bottom:3px}
+.pick label{position:relative;display:block;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;min-height:0;cursor:pointer}
+.pick label span{display:flex;align-items:center;min-height:44px;margin:0;padding:6px 8px;font:700 13.5px/1.15 var(--text);text-transform:none;letter-spacing:0;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.pick input:checked+span{background:var(--ink);color:var(--paper)}
+.pick input:focus-visible+span{outline:3px solid var(--red);outline-offset:1px}
+.pick.six{grid-template-columns:repeat(6,1fr)}
+.pick.six label span{justify-content:center;font:400 20px/1 var(--display)}
+.draft{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 10px;box-shadow:inset 0 0 0 2px var(--ink);font:600 13.5px/1.3 var(--text)}
+.draft button{margin-left:auto;flex:none;color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#note{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:30;background:var(--red);color:var(--on-red);font:700 13px var(--text);text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;max-width:calc(100% - 32px);width:max-content;text-align:center}
+
+/* admin and owner screens */
+.sec{margin:14px 0 0;padding:9px 0 6px;border-top:3px solid var(--ink);font:400 19px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.sec:first-child{border-top:0;margin-top:0}
+.sec small{font:600 12px var(--text);letter-spacing:.04em;color:var(--mute);text-transform:none;margin-left:8px}
+.arow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--faint);min-height:52px}
+.arow b{font:700 16px/1.2 var(--text);overflow-wrap:anywhere;min-width:0}
+.arow em{font:700 10px var(--text);font-style:normal;text-transform:uppercase;letter-spacing:.1em;background:var(--ink);color:var(--paper);padding:3px 6px;white-space:nowrap}
+.arow .btn,.arow a{margin-left:auto}
+.arow a{color:var(--red);font:700 13px var(--text)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-top:1px solid var(--faint);align-items:center}
+.pr:first-child{border-top:0}
+.pr .b{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pr .k{font:700 11px/1.4 var(--text);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.pr .k b{color:var(--ink)}
+.pr strong{font:700 16px/1.2 var(--text);overflow-wrap:anywhere}
+.pr .d{font:500 13.5px/1.3 var(--text);color:var(--mute);overflow-wrap:anywhere}
+.pr .d b{color:var(--ink);font-weight:600}
+.pr .dec{display:flex;gap:6px}
+.sq{width:44px;height:44px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--ink)}
+.sq.ok{background:var(--ink);color:var(--paper)}
+.sq.no{color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.sq.mine{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--paper),0 0 0 6px var(--red)}
+.link{background:var(--ink);color:var(--paper);padding:14px;margin:0 0 12px}
+.link small{display:block;font:700 11px var(--text);text-transform:uppercase;letter-spacing:.1em;opacity:.7;margin-bottom:6px}
+.link code{display:block;font:600 13.5px/1.35 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;background:var(--paper);color:var(--ink);padding:10px;margin-bottom:10px}
+.link p{margin:0 0 10px;font:500 14.5px/1.35 var(--text)}.link code{white-space:pre-line}
+.link .acts{margin-top:0}
+.tx{font:500 15px/1.4 var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.pad{background:var(--field);padding:10px 12px 12px;border-bottom:3px solid var(--ink)}   /* the members' notepad: a line each, struck through once done */
+.pad p{margin:0;padding:5px 0;border-bottom:1px solid var(--faint);font:500 15px/1.4 var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.pad p small{margin-left:8px;font:700 10px var(--text);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.pad p.ok span{text-decoration:line-through;color:var(--mute)}
+.pad textarea{display:block;width:100%;min-height:60px;margin:8px 0;padding:6px 0;font:500 15px/1.4 var(--text);color:var(--ink);background:none;border:0;outline:0;resize:vertical}
+.pad .btn{flex:none;height:40px}
+.law p{white-space:normal}
+.law ul{margin:0 0 14px;padding-left:20px}
+.law li{margin:0 0 6px}
+.law table{display:block;overflow-x:auto;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+.law th,.law td{border-top:1px solid var(--faint);padding:6px 14px 6px 0;text-align:left;vertical-align:top}
+.law th{font:700 11px/1.3 var(--text);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.link .btn{height:44px;background:var(--red);color:var(--on-red)}
+.link .btn.out{background:none;color:var(--paper);box-shadow:inset 0 0 0 2px var(--paper)}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:12px}
+.inline .f{margin:0}
+.inline .btn{flex:none;height:47px}
+.plain{padding-bottom:18px}
+.maj h4{margin:18px 0 0;padding-top:8px;border-top:3px solid var(--ink);font:400 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}   /* what the last update brought */
+.maj .w{margin:2px 0 8px;font:700 10.5px/1.3 var(--text);text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.maj ul{margin:0 0 10px;padding:0;list-style:none}
+.news p{margin:8px 0 18px;font:400 clamp(30px,9vw,46px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}   /* a piece of news, for everyone, once */
+.maj li{padding:3px 0 3px 10px;border-left:4px solid var(--red);font:500 15px/1.35 var(--text)}
+.maj li+li{margin-top:5px}
+.maj img{display:block;width:100%;height:auto;margin:0 0 10px;box-shadow:0 0 0 2px var(--ink)}
+.plain a{display:block;padding:14px 0;border-top:1px solid var(--faint);font:400 26px/1 var(--display);text-transform:uppercase;color:var(--ink);text-decoration:none}
+.plain a:first-child{border-top:0}
+
+@media (min-width:920px){
+  #app{max-width:1320px}                            /* as wide as the calendar */
+  main{padding-top:22px}
+  .read,.narrow{max-width:700px}
+  .hero h2{font-size:40px}
+  .wrap{align-items:center}
+  .sheet{border-bottom:6px solid var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{                                         /* a compte rendu on paper: the text, nothing to tap */
+  #nav,#note,#sheet,.tabs,.chips,.seek,.ct,.next,.acts,.ed,.who,.pn,.qrb,.grow,.tm .mo,.poster .btn,.mast .month svg{display:none!important}
+  .poster{padding-top:2cm;gap:1cm}
+  .poster .qr{width:min(13cm,100%);box-shadow:none}
+  .poster .adr{font-size:36pt}
+  .top,.band{position:static}
+  body{background:#fff}
+  #app{max-width:none;padding:0}
+  .mast,.hero,.band,.wall,.bk,.lv,.nt .g{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" hidden></nav>
+<div id="sheet" hidden></div>
+<div id="note" role="status" hidden></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const DAYS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MON=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const dlong=s=>`${DAYS[parse(s).getDay()]} ${+s.slice(8)} ${MON[+s.slice(5,7)-1]} ${s.slice(0,4)}`;
+const stamp=t=>{if(!t)return '';const d=new Date(t);return `${d.getDate()} ${MO[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const P={plus:'<path d="M12 4v16M4 12h16"/>',check:'<path d="M4.5 12.5l5 5L19.500 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',left:'<path d="M14.500 5l-7 7 7 7"/>',right:'<path d="M9.500 5l7 7-7 7"/>',
+  out:'<path d="M8 6h10v10M18 6L6 18"/>',qr:'<path d="M4.500 4.500h5v5h-5zM14.500 4.500h5v5h-5zM4.500 14.500h5v5h-5zM15 15h.01M19 15h.01M17 17.200h.01M15 19.400h.01M19 19.400h.01"/>',find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',pen:'<path d="M5 19h4L19 9l-4-4L5 15z"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const web=u=>/^https?:\/\//i.test(u||'')?u:'#';     // a link only ever leads to a web address
+const url=u=>{try{return new URL(u)}catch{return null}};
+const host=u=>(url(u)?.hostname||'').replace(/^www\./,'');
+const pretty=u=>{const x=url(u);return x?(host(u)+decodeURI(x.pathname)).replace(/\/$/,''):''};
+const handle=u=>{const p=(url(u)?.pathname||'').split('/').filter(Boolean)[0];return p?'@'+p:host(u)};
+const mine=u=>url(u)?.origin===location.origin;     // an address of this very site (its calendar…) opens here, not in a new tab
+const ext=u=>`href="${esc(web(u))}"${mine(u)?'':' target="_blank" rel="noopener noreferrer"'}`;
+const today=iso(new Date());
+// what a page holds. A link leads elsewhere; an announcement, a compte rendu and an article can be read here, or elsewhere, or both.
+const K={annonce:{one:'Annonce',many:'Annonces',hue:'--mute'},lien:{one:'Lien',many:'Liens',hue:'--paper'},
+  cr:{one:'Compte rendu',many:'Comptes rendus',hue:'--red'},article:{one:'Article',many:'Articles',hue:'--teal'}};
+const LISTS=['lien','cr','article','annonce'];      // the order of the lists: what people come back for first
+const TABS=[['tout','Tout'],...LISTS.map(k=>[k,K[k].many])];
+const PDF_MAX=10*2**20;                             // bytes: one PDF, as the server has it
+const rnd=(n,s=0)=>{                                // always the same number between 0 and 1 for the same item: the wall does not move between two visits
+  let x=Math.imul(n+s*7919|0,2654435761);x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;x=Math.imul(x,3266489917);x^=x>>>16;
+  return (x>>>0)/4294967296;
+};
+
+/* ---------- server ---------- */
+const UNI=decodeURIComponent(location.pathname.split('/').filter(Boolean)[0]||'');
+const ASM=/^\/[^/]+\/assemblee\/?$/.test(location.pathname);   // /jussieu/assemblee: the assembly of that university
+const HOME='/'+UNI+(ASM?'/assemblee':''),KEY=(ASM?'up-const-':'up-admin-')+UNI;   // this page, and where its personal link is kept
+const itemOf=()=>{const s=location.pathname.split('/').filter(Boolean)[1]||'';return /^\d{1,9}$/.test(s)?+s:0};
+let ITEM=itemOf();                                  // /jussieu/12: text n° 12 is open
+const asks=()=>new URLSearchParams(location.search);
+const filterOf=()=>{const q=[...asks().keys()][0]||'';return q==='liste'?'tout':LISTS.includes(q)?q:'mur'};   // /jussieu: the wall. ?liste: every list. ?cr: only the comptes rendus
+const groupOf=()=>asks().get('g')||'';              // ?cr&g=AG étudiantes: one group of them alone
+const pathOf=(f,g)=>'/'+UNI+(f==='mur'?'':f==='tout'?'?liste':'?'+f+(g?'&g='+encodeURIComponent(g):''));
+const statsOf=()=>location.search==='?stats';      // /jussieu?stats: the figures
+const teamsOf=()=>location.search==='?groupes';    // /jussieu?groupes: the working groups
+const side=()=>statsOf()||teamsOf();               // a tab of its own, neither the wall nor the lists
+const qrOf=()=>location.search==='?qr';              // /jussieu?qr: the poster
+const lawOf=()=>location.search==='?constitution';   // /jussieu/assemblee?constitution: the text itself
+const codeOf=()=>location.search==='?code';          // /jussieu?code: where a new admin types the number they were sent
+const here=()=>location.origin+HOME;
+const since=UNI?store.get('up-seen-'+UNI):null;     // when this device last opened the page: what came after is marked "nouveau"
+const OWNER=(location.hash.match(/^#owner=([\w-]{10,})$/)||[])[1]||'';
+let TOKEN=UNI?store.get(KEY)||'':'';          // the calendar reads the same one: one link for both
+{                                                   // a personal link ends with #admin=…, #com=… or, at the assembly, #const=…: keep it on this device, out of the address bar
+  const m=location.hash.match(/^#(admin|com|const)=([\w-]{10,})$/);
+  if(m&&UNI&&(m[1]==='const')===ASM){TOKEN=m[2];store.set(KEY,TOKEN);try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+}
+const TK='up-teams-'+UNI;                          // the links of the working groups this device may change: /jussieu?groupes#groupe=…
+{
+  const m=location.hash.match(/^#groupe=([\w-]{10,})$/);
+  if(m&&UNI&&!ASM){const k=store.get(TK)||[];if(!k.includes(m[1]))store.set(TK,[...k,m[1]].slice(-30));try{history.replaceState(null,'',location.pathname+'?groupes')}catch{}}
+}
+let wrote=0;                                        // when this page last changed something
+async function api(method,path,body,token=TOKEN){   // body: what to send as JSON, or a file as it is
+  const raw=body instanceof Blob;
+  const fresh=method==='GET'&&Date.now()-wrote<3000?(path.includes('?')?'&':'?')+'_='+wrote:'';   // just after a change, not the copy the web server kept from before it (two seconds: deploy/nginx-cache.conf)
+  const r=await fetch('/api'+path+fresh,{method,cache:'no-store',
+    headers:{...(body?{'Content-Type':raw?'application/pdf':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},
+    body:raw?body:body?JSON.stringify(body):undefined});
+  if(method!=='GET')wrote=Date.now();
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error||'Erreur'),{status:r.status});
+  return j;
+}
+const NOASM={n:0,min:6,members:[],acts:[]};
+const db={items:[],admins:[],motions:[],trash:[],log:[],assembly:NOASM,teams:[],waiting:[],mine:[],teamsN:0};
+let uni={id:UNI,name:''},me=null,admin=null;       // me: whoever holds a link here. admin: me when a com, since the wall is the coms'
+const state={tab:'page',adm:'admins',atab:lawOf()?'law':'asm',draft:'',article:null,filter:filterOf(),group:groupOf(),from:['mur',''],q:'',hits:null,more:0,teams:false,open:new Set(),loading:true,gone:false,seen:false,link:null,full:null,qr:null,y:0};
+let noteT=0,noteKind='';
+function note(text,kind='',ms=3500){
+  const el=$('#note');el.textContent=text;el.hidden=false;noteKind=kind;
+  clearTimeout(noteT);if(ms)noteT=setTimeout(()=>{el.hidden=true},ms);
+}
+async function load(){
+  if(ASM)return asmLoad();
+  try{
+    const s=await api('GET',`/u/${UNI}/wall`);
+    uni=s.uni;db.items=s.items;db.classes=s.classes||[];me=s.admin;admin=me&&me.role==='com'?me:null;db.admins=s.admins||[];db.motions=s.motions||[];db.trash=s.trash||[];db.log=s.log||[];db.assembly=s.assembly||NOASM;db.retours=s.retours||[];db.teamsN=s.teams||0;
+    if(!me&&state.tab==='adm')state.tab='page';
+    state.loading=false;if(noteKind==='net')$('#note').hidden=true;
+    if(!state.seen){state.seen=true;store.set('up-seen-'+UNI,s.now);countVisit()}
+    refresh();
+    if(teamsOf())fetchTeams();
+  }catch(e){
+    if(e.status===404){state.loading=false;state.gone=true;render()}
+    else note('Connexion impossible pour l’instant','net',0);
+  }
+}
+async function fetchFull(id){                       // the whole text: the lists only have its first words
+  try{state.full=await api('GET',`/u/${UNI}/items/${id}`)}
+  catch(e){state.full={id,error:e.status===404?'Cette page n’existe plus':'Connexion impossible pour l’instant'}}
+  if(ITEM===id)render();
+}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+let busy=false;
+async function act(path,body,after){                // one admin action at a time
+  if(busy)return;busy=true;
+  try{
+    const r=await api('POST',path,body);if(after)after(r);
+    document.querySelectorAll('#main .arm').forEach(e=>e.classList.remove('arm'));
+    await load();return r;
+  }
+  catch(e){note(e.message||'Enregistrement impossible');load()}
+  finally{busy=false}
+}
+
+/* ---------- the wall ---------- */
+const of=k=>db.items.filter(i=>i.kind===k).sort(k==='lien'?(a,b)=>a.id-b.id:k==='annonce'?(a,b)=>b.id-a.id:(a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+const linkify=t=>t.split(/(https?:\/\/[^\s<>"]+)/).map((p,k)=>{   // addresses in a text become links
+  if(!(k%2))return esc(p);
+  const m=p.match(/^(.*?)([.,;:!?)\]»’']*)$/);        // the full stop after an address is not part of it
+  return `<a ${ext(m[1])}>${esc(m[1])}</a>${esc(m[2])}`}).join('');
+const live=i=>i.kind!=='annonce'||!i.date||i.date>=today;   // an announcement after its last day: admins still see it, to change or remove it
+const tags=i=>(since&&i.ts>since?'<span class="tag">nouveau</span>':'')+(live(i)?'':'<span class="tag">expirée</span>');
+const edBtn=i=>admin?`<button class="ed" data-a="edit" data-id="${i.id}" aria-label="Modifier « ${esc(i.title)} »">${ic('pen')}</button>`:'';
+const pdfTo=i=>`href="/${esc(UNI)}/${i.id}.pdf" target="_blank" rel="noopener"`;
+const opens=i=>!!(i.text||i.file&&i.url);          // a text, or two things to choose from: it has a page here
+const goes=i=>opens(i)?`href="/${esc(UNI)}/${i.id}" data-a="read" data-id="${i.id}"`:i.file?pdfTo(i):i.url?ext(i.url):'';   // only a PDF or only a link: straight to it
+const groupsOf=k=>{                                 // the groups of a list, the biggest first
+  const n={};for(const i of db.items)if(i.kind===k&&i.group)n[i.group]=(n[i.group]||0)+1;
+  return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b,'fr'));
+};
+const dshort=s=>`${+s.slice(8)} ${MO[+s.slice(5,7)-1]}${s.slice(0,4)!==today.slice(0,4)?' '+s.slice(0,4):''}`;
+/* Where a block sits: a strict order. Every 5 before every 4, and so on down to 0; among the blocks of one
+   importance, the most recent first. The next classes go one after each importance, so they do not clump. */
+const when=i=>i.kind==='cr'||i.kind==='article'?+parse(i.date):i.ts;
+const rank=i=>i.level;
+const order=(a,b)=>rank(b)-rank(a)||when(b)-when(a)||b.id-a.id;
+/* How big it is: the length of its title, and chance. [columns, half rows], tried in turn until one fits:
+   [1,2] is a cube, [2,1] a strip. Small where the title is short: more fits on the first screen. */
+const longest=s=>Math.max(...s.split(/\s+/).map(x=>x.length));
+const SHAPES=[[[1,2],[1,1],[1,2],[2,1],[1,2],[1,1]],   // a word
+  [[2,1],[1,2],[2,1],[1,2],[2,2],[1,3]],               // a few words
+  [[2,2],[2,1],[1,3],[2,2],[2,3],[1,4]],               // a line
+  [[2,2],[2,3],[2,2],[3,2],[2,3],[2,4]]];              // a sentence
+function shapes(i,N){
+  const L=i.title.length,c=L<10?0:L<27?1:L<56?2:3,S=SHAPES[c],k=Math.floor(rnd(i.id,1)*S.length);
+  let all=[...S.slice(k),...S.slice(0,k),[1,[2,2,3,4][c]]].filter(([w])=>w<=N);
+  if(longest(i.title)>12)all=[...all.filter(([w])=>w>1),...all.filter(([w])=>w<2)];   // a long word wants a wide block
+  if(i.kind==='annonce'&&i.text)all=[[2,2],...all];   // its details want room
+  if(i.cls)all=[[2,2],[1,3],[1,4]];                   // a class: room for its day, time and place above its name
+  return all;
+}
+const HUE={annonce:'ink',cr:'red',article:'teal',lien:'field',cours:'leaf'};
+const NCLS=6;                                       // how many of the next classes the wall shows, in green, among its blocks
+const coming=()=>(db.classes||[]).filter(c=>c.date>=today).slice(0,NCLS).map((c,k)=>({...c,cid:c.id,id:1e7+c.id,kind:'cours',level:4.5-k,ts:0,net:'',cls:true}));   // one colour per kind, the same as in the lists; Instagram is plum
+function pack(list,N){                              // each block goes in the first free cell: no hole is left behind
+  const occ=[],out=[],at=(x,y)=>occ[y]?.[x];
+  const take=(k,x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++){occ[y]=occ[y]||[];for(let x=x0;x<x0+w;x++)occ[y][x]=k}};
+  let cx=0,cy=0;
+  for(const q=[...list];q.length;){
+    for(;;){if(cx>=N){cx=0;cy++}if(at(cx,cy)===undefined)break;cx++}
+    let run=0;while(cx+run<N&&at(cx+run,cy)===undefined)run++;
+    let nx=0;                                         // one column left and a long word: one of the next three goes first
+    if(run<2&&longest(q[0].title)>12)nx=q.slice(1,4).findIndex(i=>longest(i.title)<13)+1;
+    const i=q.splice(nx,1)[0];
+    const [w,h]=shapes(i,N).find(([w])=>w<=run);
+    take(out.length,cx,cy,w,h);out.push({i,x:cx,y:cy,w,h,c:i.net==='insta'?'plum':HUE[i.kind]});
+  }
+  const R=occ.length;                                 // the bottom edge is made straight: blocks grow into what is left
+  const free=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(at(x,y)!==undefined)return false;return true};
+  for(let moved=true;moved;){
+    moved=false;
+    out.forEach((b,k)=>{
+      while(b.y+b.h<R&&free(b.x,b.y+b.h,b.w,1)){take(k,b.x,b.y+b.h,b.w,1);b.h++;moved=true}
+      while(b.x+b.w<N&&free(b.x+b.w,b.y,1,b.h)){take(k,b.x+b.w,b.y,1,b.h);b.w++;moved=true}
+    });
+  }
+  for(let y=0;y<R;y++)for(let x=0;x<N;x++)if(at(x,y)===undefined)out.push({x,y,w:1,h:1});
+  for(const b of out)if(b.i)b.cut=b.w>1&&b.h>1&&b.c!=='field'&&rnd(b.i.id,3)<.3;   // a framed block keeps its frame whole
+  return out;
+}
+/* A phone: the wall is set like the page of a paper. Six thin columns; a block is two, three, four or six of them
+   wide, and just as tall as its title asks at a size that reads well: none is left half empty, none is in tiny
+   letters. The blocks go in bands, in their strict order: side by side, or a tall one beside two stacked. Of all
+   the ways to cut the list into bands, the one with the least empty paper and the letters nearest their size wins. */
+let SM=false;                                       // a phone: see cols
+const FMIN=15,UNIT=10,GAP=5;                        // the smallest title; a row and its gap, in px: heights go by 10
+const em=ch=>"I '’.!·,:;".includes(ch)?.24:'()-–1'.includes(ch)?.31:'FLTEZ/+°'.includes(ch)?.41:'MW'.includes(ch)?.73:'«»Œ'.includes(ch)?.6:'@%'.includes(ch)?.95:.48;   // how wide Anton's capitals are: known here, so the wall is the same before the font arrives
+const wide=s=>[...s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase()].reduce((a,ch)=>a+em(ch)+.01,0);
+const wrap=(ws,W,f)=>{let n=1,x=0;for(const w of ws){const a=w*f;if(x&&x+.25*f+a>W){n++;x=a}else x+=(x?.25*f:0)+a;if(a>W){n+=Math.ceil(a/W)-1;x=a%W}}return n};
+function packSm(list,W){
+  const cw=(W-5*GAP)/6,inW=w=>w*cw+(w-1)*GAP-18,px=h=>UNIT*h-GAP,units=p=>Math.max(4,Math.ceil((p+GAP)/UNIT));
+  const M=list.map(i=>{                               // what each block needs, whatever its width
+    const L=i.title.length,ws=i.title.split(/\s+/).filter(Boolean).map(wide),c=i.net==='insta'?'plum':HUE[i.kind];
+    const place=i.cls?[i.place,/^\d/.test(i.room)?'salle '+i.room:i.room,i.tbc?'à confirmer':''].filter(Boolean).join(' · '):'';
+    return {i,c,ws,big:Math.max(...ws,0),F:(L<10?32:L<18?27:L<27?24:L<56?20:L<90?17.5:16)*(.92+.2*rnd(i.id,1)),   // its size: the shorter, the bigger, and a little chance
+      top:(admin&&!i.cls?28:8)+(!admin&&!i.cls&&tags(i)?19:0),pill:i.cls?wide('aujourd’hui · 10h00')*14.5+10:0,pw:place.split(/\s+/).filter(Boolean).map(wide),
+      mt:!!note4(i),cut:c!=='field'&&rnd(i.id,3)<.3,ex:!i.cls&&!!i.excerpt,jit:rnd(i.id,5)};
+  });
+  const memo=new Map();
+  const fixed=(m,w,Wi)=>m.top+(m.i.cls?20+(m.pw.length?1+13.75*wrap(m.pw,Wi,12.7):0)+5:0)+(m.mt&&w>2?17:0)+7+(m.cut&&w>2?9:0);   // all but the title
+  function fit(k,w,h){                                // item k in a block w wide and h tall: its letters, what stays empty, what that costs
+    const key=k*4096+w*512+h;if(memo.has(key))return memo.get(key);
+    const m=M[k],Wi=inW(w),H=px(h),fx=fixed(m,w,Wi),need=f=>fx+1.1*f*wrap(m.ws,Wi,f);
+    const cap=Math.max(FMIN,Math.min(Wi/(m.big||1),1.3*m.F,44));
+    let f=FMIN,cost=0;
+    if(need(FMIN)>H)cost=40+(need(FMIN)-H)/10;        // it does not fit, even small
+    else{for(let lo=FMIN,hi=cap,n=0;n<9;n++){const mid=(lo+hi)/2;need(mid)<=H?(f=lo=mid):(hi=mid)}if(need(cap)<=H)f=cap}
+    let free=Math.max(0,H-need(f)),ex=0;
+    if(m.ex&&w>2&&free>=38){ex=free>=54?3:2;free-=5+16.25*ex}   // the first words take what is left, rather than nothing
+    const d=(f-m.F)/m.F,n=wrap(m.ws,Wi,f);
+    cost+=3.5*(free/H)**2+(d<0?3:.8)*d*d+.12*Math.max(0,n-4)+(m.big*FMIN>Wi?1.5:0)+(m.i.cls&&(w<3||m.pill>Wi)?30:0);
+    const r={f,ex,cost};memo.set(key,r);return r;
+  }
+  const ideal=(k,w)=>{const m=M[k],Wi=inW(w),f=Math.max(FMIN,Math.min(Wi/(m.big||1),m.F));return units(fixed(m,w,Wi)+1.1*f*wrap(m.ws,Wi,f))};
+  function band(k,t){                                 // one way to set the next blocks: [cost, height, blocks], or nothing
+    const n=M.length,cols=t==='F'?[[6,[k]]]:t==='T'?[[2,[k]],[2,[k+1]],[2,[k+2]]]:t[0]==='P'?[[+t[1],[k]],[6-t[1],[k+1]]]
+      :t[0]==='L'?[[+t[1],[k]],[6-t[1],[k+1,k+2]]]:[[+t[1],[k,k+2]],[6-t[1],[k+1]]];   // L: the tall one on the left; R: on the right
+    const used=cols.reduce((a,c)=>a+c[1].length,0);if(k+used>n)return null;
+    const hs=cols.map(([w,ks])=>ks.map(j=>ideal(j,w))),tot=hs.map(a=>a.reduce((x,y)=>x+y,0));
+    let best=null;
+    for(let H=Math.min(...tot);H<=Math.max(...tot);H++){
+      let cost=0,out=[],x=0;
+      cols.forEach(([w,ks],ci)=>{
+        const a=ks.length>1?Math.max(4,Math.min(H-4,Math.round(H*hs[ci][0]/tot[ci]))):H;
+        ks.forEach((j,r)=>{const h=r?H-a:a,q=fit(j,w,h);cost+=q.cost;out.push({k:j,x,y:r?a:0,w,h,ex:q.ex})});
+        x+=w;
+      });
+      cost+=.0042*px(H)+.1*M[k].jit*(t==='F'?1:-1);     // paper is dear: side by side when it reads as well
+      if(!best||cost<best[0])best=[cost,H,out];
+    }
+    return best;
+  }
+  const TYPES=['F','P2','P3','P4','T','L2','L3','L4','R2','R3','R4'],n=M.length;
+  const B=[...Array(n)].map((_,k)=>TYPES.map(t=>band(k,t)));
+  const best=[...Array(n+1)].map(()=>Array(TYPES.length+1).fill(0)),pick=[...Array(n)].map(()=>[]);
+  for(let k=n;k--;)for(let p=0;p<=TYPES.length;p++){   // p: the band just above; the same twice in a row is dull
+    let c=Infinity,ti=0;
+    TYPES.forEach((t,j)=>{const b=B[k][j];if(!b)return;const v=b[0]+(j===p?.22:0)+best[k+b[2].length][j];if(v<c){c=v;ti=j}});
+    best[k][p]=c;pick[k][p]=ti;
+  }
+  const out=[];
+  for(let k=0,p=TYPES.length,y=0;k<n;){
+    const j=pick[k][p],[,H,bs]=B[k][j];
+    bs.forEach(b=>out.push({i:M[b.k].i,x:b.x,y:y+b.y,w:b.w,h:b.h,c:M[b.k].c,cut:M[b.k].cut&&b.w>2,ex:b.ex,sm:true}));
+    y+=H;k+=bs.length;p=j;
+  }
+  return out;
+}
+function note4(i){                                  // the small line under a title: where it leads, or when it is from
+  if(i.cls)return '';                                 // a class says when and where in big, above its name: see block
+  if(i.kind==='lien')return '↗ '+(i.net==='insta'?handle(i.url):host(i.url));
+  const d=i.kind==='annonce'?'':dshort(i.date);
+  const what=i.kind==='annonce'?[]:i.group?[i.group,d]:[d,K[i.kind].one];   // its group first: two AGs of the same day differ by it
+  return (opens(i)||!i.file&&!i.url?what:i.file?[...what,'PDF']:['↗ '+host(i.url),i.group,d]).filter(Boolean).join(' · ');
+}
+function block(b){
+  const at=`style="grid-area:${b.y+1}/${b.x+1}/span ${b.h}/span ${b.w}"`,i=b.i;
+  if(!i)return `<div class="bk fill" ${at}></div>`;
+  const to=i.cls?`href="/${esc(UNI)}/calendrier"`:goes(i),el=to?'a':'div',t=i.cls?'':tags(i),m=note4(i);
+  const ex=b.sm?b.ex:i.excerpt&&b.w>1&&(b.h>2||b.h>1&&i.kind==='annonce');   // the first words, where there is room; the details of an announcement sooner
+  return `<div class="bk ${b.c}${b.h<2&&!b.sm?' low':''}${b.cut?' cut':''}${live(i)?'':' off'}" ${at} data-w="${b.w}" data-h="${b.h}">
+    <${el} class="in" ${to}>${admin&&!i.cls?`<span class="lv">${i.level}</span>`:''}${t?`<span class="tg">${t}</span>`:''}
+    ${i.cls?`<span class="wh"><span>${i.date===today?'aujourd’hui':DAYS[parse(i.date).getDay()].slice(0,3)+' '+dshort(i.date)} · ${esc(i.start.replace(':','h'))}</span>${i.place||i.room?`<span>${esc([i.place,/^\d/.test(i.room)?'salle '+i.room:i.room,i.tbc?'à confirmer':''].filter(Boolean).join(' · '))}</span>`:''}</span>`:''}<span class="tt"><b>${esc(i.title)}</b></span>${ex?`<span class="ex${(b.sm?ex:b.h)<3?' two':''}">${esc(i.excerpt)}</span>`:''}${m?`<span class="mt">${esc(m)}</span>`:''}</${el}>${i.cls?'':edBtn(i)}</div>`;
+}
+const cols=()=>{const W=$('#app').clientWidth;SM=W<560;return SM?6:Math.max(2,Math.min(7,Math.round(W/195)))};
+const wallW=()=>{const m=$('#main')||$('#app'),c=getComputedStyle(m);return m.clientWidth-(m.id==='main'?parseFloat(c.paddingLeft)+parseFloat(c.paddingRight):32)};   // the width the blocks share
+function fitWall(){                                 // each title as big as its block allows
+  const w=$('.wall');if(!w)return;
+  const N=+w.dataset.n,gap=6,min=SM?FMIN-2:13,cell=(w.clientWidth-(N-1)*gap)/N;
+  if(!SM)w.style.setProperty('--row',(cell-gap)/2+'px');   // a phone has its own thin rows: see packSm
+  const T=[...w.querySelectorAll('.tt')].map(t=>{
+    const b=t.firstChild,s=b.textContent,W=t.clientWidth,H=t.clientHeight,k=t.closest('.bk');
+    const word=longest(s),whole=W/(.46*word),brk=whole<(SM?FMIN-2:16);   // a word that would only fit in tiny letters is cut in two instead
+    const f=Math.max(min,Math.min(brk?W/(.46*Math.ceil(word/2)):whole,Math.sqrt(W*H/(.5*s.length)),H/1.1,.5*Math.min(k.clientWidth,k.clientHeight),150));
+    return {t,b,f,brk};
+  });
+  T.forEach(x=>{x.t.classList.toggle('brk',x.brk);x.b.style.setProperty('--fs',x.f+'px')});
+  const over=x=>x.b.scrollWidth>x.t.clientWidth+1||x.b.offsetHeight>x.t.clientHeight+1;
+  for(let n=0;n<40;n++){
+    const big=T.filter(x=>x.f>min&&over(x));if(!big.length)break;
+    big.forEach(x=>{x.f=Math.max(min,x.f*.93);x.b.style.setProperty('--fs',x.f+'px')});
+  }
+  T.filter(over).forEach(x=>x.t.classList.add('brk'));   // still too long at the smallest size: cut rather than hidden
+}
+const mast=(left,right='Univpop',mid='')=>`<div class="mast">${left}${mid}<h1>${right}</h1></div>`;
+const tabTo=(f,l)=>`<a class="${!side()&&(state.filter==='mur')===(f==='mur')?'on':''}" href="${esc(pathOf(f))}" data-a="filt" data-f="${f}">${l}</a>`;
+// The tabs of a university. The constitution has no tab: it is the last line of « Ressources », and its own page (ASM)
+// shows « Ressources » as the tab it is under. There the tabs are plain links: that page is loaded apart.
+const pageTop=(more='')=>`<header class="top">${mast(`<a class="month" href="/"><span>${esc(uni.name||UNI)}</span></a>`,'Univpop',`<a class="qrb" href="/${esc(UNI)}?qr"${ASM?'':' data-a="qr"'} aria-label="QR code">${ic('qr')}</a>`)}
+  <div class="tabs">${ASM?`<a href="/${esc(UNI)}">À la une</a>`:tabTo('mur','À la une')}<a href="/${esc(UNI)}/calendrier">Calendrier</a>${ASM?`<a class="on" href="${esc(pathOf('tout'))}">Ressources</a>`:tabTo('tout','Ressources')}<a class="${!ASM&&teamsOf()?'on':''}" href="/${esc(UNI)}?groupes"${ASM?'':' data-a="teams"'}>Groupes${db.teamsN?`<b>${db.teamsN}</b>`:''}</a><a class="${!ASM&&statsOf()?'on':''}" href="/${esc(UNI)}?stats"${ASM?'':' data-a="stats"'}>Stats</a><a class="glass" href="${esc(pathOf('tout'))}"${ASM?'':' data-a="find"'} aria-label="Chercher">${ic('find')}</a></div>${more}</header>`;
+function showTab(){                                   // the tab that is lit is in sight, left of the magnifier
+  const r=$('.top .tabs'),on=r&&$('.on',r),g=r&&$('.glass',r);if(!on||!g)return;
+  const end=on.offsetLeft+on.offsetWidth+g.offsetWidth+8;
+  if(end>r.clientWidth)r.scrollLeft=end-r.clientWidth;
+}
+const MAIL='communedejussieu@gmail.com';              // the one public address, at the top of « Ressources »
+const SK='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+const grow=()=>`<a class="grow" href="/?nouvelle"><span>Étendre Univpop à votre université populaire</span>${ic('out')}</a>`;   // another université populaire asks for its own pages
+const step=N=>N>3&&!SM?60:30;                            // how many blocks at a time: a few screens
+function wallView(){
+  const list=[...db.items.filter(i=>admin||live(i)),...coming()].sort(order),N=cols();
+  let n=Math.max(state.more,step(N));if(list.length-n<8)n=list.length;   // not a button for a handful
+  const W=SM?wallW():0;
+  return grow()+pageTop()+`<main id="main">${state.loading?SK:list.length?`<div class="wall${SM?' sm':''}" style="--n:${N}" data-n="${N}" data-cw="${W}" data-shown="${n}">${(SM?packSm(list.slice(0,n),W):pack(list.slice(0,n),N)).map(block).join('')}</div>
+    ${list.length>n?'<button class="btn next" data-a="more">Suite</button>':''}`:'<p class="none">Rien ici</p>'}</main>`;
+}
+
+/* ---------- the lists: everything, plainly, and a field to look for a word ---------- */
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();   // capitals and accents do not matter
+const asked=()=>fold(state.q).split(/\s+/).filter(Boolean);
+const hits=()=>state.hits&&state.hits.q===state.q.trim()?state.hits.hits:{};   // what the server found inside the texts, for these very words
+function found(i){                                  // every word, in what the page already knows of it or in its text
+  const w=asked();if(!w.length||i.id in hits())return true;
+  const h=fold([i.title,i.source,i.group,i.excerpt,i.url,i.file?'pdf':'',K[i.kind].one,i.kind==='annonce'||!i.date?'':dlong(i.date)].join(' '));
+  return w.every(x=>h.includes(x));
+}
+function mark(t){                                   // the words looked for, shown in what was found
+  const w=asked(),f=fold(t);
+  if(!w.length||f.length!==t.length)return esc(t);
+  const on=new Uint8Array(t.length);
+  for(const x of w)for(let k=f.indexOf(x);k>=0;k=f.indexOf(x,k+x.length))on.fill(1,k,k+x.length);
+  let out='';
+  for(let k=0,j;k<t.length;k=j){for(j=k;j<t.length&&on[j]===on[k];j++);out+=on[k]?`<mark>${esc(t.slice(k,j))}</mark>`:esc(t.slice(k,j))}
+  return out;
+}
+const words=i=>hits()[i.id]||i.excerpt;             // around the word found, or the first ones
+function netRow(i){
+  const ig=i.net==='insta';
+  return `<div class="row"><a class="nt${ig?' ig':' out'}" ${ext(i.url)}><span class="g">${ig?'IG':ic('out')}</span>
+    <span class="b"><strong>${mark(i.title)}${tags(i)}</strong><span class="m">${mark([ig?handle(i.url):pretty(i.url),i.source].filter(Boolean).join(' · '))}</span></span></a>${edBtn(i)}</div>`;
+}
+function annRow(i){
+  const to=goes(i),el=to?'a':'span',m=words(i)||(i.file?'PDF':i.url?'↗ '+host(i.url):'');
+  return `<div class="row"><${el} class="nt" ${to}><span class="g">!</span>
+    <span class="b"><strong>${mark(i.title)}${tags(i)}</strong>${m?`<span class="m">${mark(m)}</span>`:''}</span></${el}>${edBtn(i)}</div>`;
+}
+function itRow(i){
+  const meta=[i.source,i.file&&'PDF',i.url&&host(i.url)].filter(Boolean).map(mark).join(' · '),n=words(i);
+  return `<div class="row"><a class="it" style="--k:var(${K[i.kind].hue})" ${goes(i)}>
+    <span class="t"><b>${+i.date.slice(8)}</b><i>${MO[+i.date.slice(5,7)-1]}</i>${i.date.slice(0,4)!==today.slice(0,4)?`<i>${i.date.slice(0,4)}</i>`:''}</span>
+    <span class="b"><strong>${mark(i.title)}${tags(i)}</strong>${meta?`<span class="m">${meta}${i.text||i.file?'':' ↗'}</span>`:''}${n?`<span class="n">${mark(n)}</span>`:''}</span></a>${edBtn(i)}</div>`;
+}
+function section(k){
+  let all=of(k).filter(found);
+  if(k==='annonce')all=all.filter(i=>admin||live(i));
+  if(k==='lien')all=['insta',''].flatMap(n=>all.filter(i=>i.net===n));   // Instagram first, then the rest
+  const gs=groupsOf(k),one=k===state.filter&&gs.length>1&&gs.includes(state.group)?state.group:'';   // one group alone was asked for, in the bottom bar
+  if(one)all=all.filter(i=>i.group===one);
+  if(!all.length)return '';
+  const rows=l=>l.map(k==='lien'?netRow:k==='annonce'?annRow:itRow).join('');
+  const parts=one||!gs.length?rows(all):[...gs,''].map(g=>[g,all.filter(i=>i.group===g)]).filter(([,l])=>l.length)
+    .map(([g,l])=>`<h3 class="sub">${esc(g||'Autres')}<span>${l.length}</span></h3>${rows(l)}`).join('');   // each group under its name
+  return `<section><h2 class="band" style="--k:var(${K[k].hue})">${K[k].many}<span>${all.length}</span></h2>${parts}</section>`;
+}
+function results(){
+  const secs=(state.filter==='tout'?LISTS:[state.filter]).map(section).join('');
+  const law=state.filter==='tout'&&!state.q.trim()?`<a class="band law" href="/${esc(UNI)}/assemblee?constitution">Constitution<span>→</span></a>`:'';   // after every list, when nothing is searched
+  return (secs?`<div class="cols">${secs}</div>`:'<p class="none">Rien ici</p>')+law;
+}
+function listView(){
+  return pageTop()+`<main id="main" class="narrow">${state.loading?SK:`<a class="ct" href="mailto:${MAIL}"><span>Nous contacter</span><b>${MAIL}</b></a><label class="f seek">${ic('find')}<input id="q" type="search" value="${esc(state.q)}" placeholder="Chercher" aria-label="Chercher" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+    <nav class="chips">${TABS.map(([f,l])=>`<a class="${state.filter===f?'on':''}" href="${esc(pathOf(f))}" data-a="filt" data-f="${f}">${l}</a>`).join('')}</nav>
+    <div id="res">${results()}</div>`}</main>`;
+}
+let seekT=0;
+function seek(){                                    // the lists shrink as the words are typed; what is inside the texts comes from the server a moment later
+  const q=state.q.trim(),draw=()=>{const e=$('#res');if(e)e.innerHTML=results()};
+  draw();clearTimeout(seekT);
+  if(q.length>1&&state.hits?.q!==q)seekT=setTimeout(async()=>{
+    try{const r=await api('GET',`/u/${UNI}/search?q=${encodeURIComponent(q)}`);if(r.q===state.q.trim()){state.hits=r;draw()}}catch{}
+  },220);
+}
+
+/* ---------- figures: /jussieu?stats. Numbers of the calendar, the wall and the visits; nothing about anyone ---------- */
+async function fetchStats(){
+  try{state.stats=await api('GET',`/u/${UNI}/stats`)}catch{return note('Connexion impossible pour l’instant','net',0)}
+  if(statsOf())render();
+}
+const nb=n=>n.toLocaleString('fr-FR');
+function everyDay(rows,to){                         // each day from the first to the last (or to today), the empty ones too: the last 180
+  if(!rows.length)return [];
+  const by=new Map(rows.map(r=>[r[0],r[1]])),out=[],last=rows[rows.length-1][0],end=to&&to>last?to:last;
+  for(let d=parse(rows[0][0]);iso(d)<=end;d.setDate(d.getDate()+1))out.push([iso(d),by.get(iso(d))||0]);
+  return out.slice(-180);
+}
+function chart(title,rows,now,kind,soft,bare){      // a bar a day, as wide and as tall as the block allows. soft: the days after today are hollow. bare: no total
+  if(!rows.length)return '';
+  const max=Math.max(1,...rows.map(r=>r[1])),sum=rows.reduce((a,r)=>a+r[1],0);
+  const peak=rows.findIndex(r=>r[1]===max),at=rows.findIndex(r=>r[0]===now);
+  const lab=d=>`${DAYS[parse(d).getDay()].slice(0,3)}. ${dshort(d)}`;
+  const day=(d,i)=>i===at?'<span class="dl nowt">auj.</span>'                        // under the line: today, each Monday, or each day when there are few
+    :rows.length<=7||(parse(d).getDay()===1&&(at<0||Math.abs(i-at)>2))?`<span class="dl">${+d.slice(8)} ${MO[+d.slice(5,7)-1]}</span>`:'';
+  const bars=rows.map(([d,n],i)=>`<div class="b${soft&&d>now?' soft':''}${i===at?' now':''}" data-t="${esc(lab(d))} · ${nb(n)}" style="--h:${n?Math.max(1.5,n/max*100).toFixed(1):0}%">${n?'<i></i>':''}${i===peak?`<span class="pk">${nb(max)}</span>`:''}${day(d,i)}</div>`).join('');
+  return `<section class="ch k-${kind}"><h2>${title}${bare?'':`<small>${nb(sum)}</small>`}</h2>
+    ${soft&&at>=0&&at<rows.length-1?'<p class="lg"><span><i></i>passés</span><span><i class="o"></i>à venir</span></p>':''}
+    <p class="tipl" aria-live="polite"></p>
+    <div class="chs"><div class="plot" style="--n:${rows.length}" role="img" aria-label="${esc(title)} : ${bare?'':nb(sum)+' au total, '}${nb(max)} au plus">${bars}</div></div>
+    <table class="sr"><caption>${esc(title)}</caption>${rows.filter(r=>r[1]).map(([d,n])=>`<tr><th>${esc(lab(d))}</th><td>${nb(n)}</td></tr>`).join('')}</table></section>`;
+}
+const ranks=(title,rows,kind,by)=>rows.length?`<section class="ch k-${kind}"><h2>${title}${by?`<small>${by}</small>`:''}</h2>${rows.map(([k,n])=>`<div class="hb"><span>${esc(k)}</span><b>${nb(n)}</b><i style="width:${Math.max(2,Math.round(n/rows[0][1]*100))}%"></i></div>`).join('')}</section>`:'';
+function statsView(){
+  const s=state.stats;if(!s)return pageTop()+`<main id="main">${SK}</main>`;
+  const emOf=t=>[...t].reduce((a,ch)=>a+(ch==='1'?.35:ch>='0'&&ch<='9'?.505:.13),0);   // the width of a number in the display face, in ems: a 1 is narrow, the gap between thousands narrower
+  const c=s.classes,v=s.visits,tile=(k,n,l,sub)=>`<div class="st k-${k}"><b style="--w:${emOf(nb(n)).toFixed(2)}">${nb(n)}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  const now=v.days.find(d=>d[0]===s.today);          // the visitors of today: the chart below has the other days
+  return pageTop()+`<main id="main" class="figs">
+    <div class="sts">${tile('ink',c.past,'cours passés')}${tile('red',c.coming,'cours à venir')}${tile('teal',c.hours,'heures de cours')}${tile('plum',now?now[1]:0,'visiteurs','aujourd’hui')}${tile('ochre',Object.values(s.wall).reduce((a,b)=>a+b,0),'publications')}${tile('leaf',s.changes.total,'propositions')}</div>
+    ${chart('Cours par jour',everyDay(c.days),s.today,'ink',true)}
+    ${chart('Visiteurs par jour',everyDay(v.days,s.today),s.today,'teal',false,true)}
+    ${chart('Propositions par jour',everyDay(s.changes.days,s.today),s.today,'ochre')}
+    <div class="duo">${ranks('Par type',c.types,'red')}${ranks('Par lieu',c.places.slice(0,8),'leaf')}</div>
+    ${ranks('Meilleurs admins',s.admins||[],'plum','par activité')}</main>`;
+}
+function tipOf(e){                                   // a bar under the finger or the pointer: its day and its number, above the chart
+  const g=e.target.closest?.('.plot .b');if(!g)return;
+  const ch=g.closest('.ch');ch.querySelectorAll('.b.on').forEach(x=>x.classList.remove('on'));
+  g.classList.add('on');ch.querySelector('.tipl').textContent=g.dataset.t;
+}
+document.addEventListener('pointerover',tipOf);document.addEventListener('click',tipOf);
+function countVisit(){                               // once a day per browser, which alone remembers it: the server only adds one to the number of the day
+  const k='up-visit-'+UNI,was=store.get(k);if(was===today)return;
+  store.set(k,today);if(store.get(k)!==today)return;  // nothing is remembered here (a private window): not counted, rather than counted at every page
+  fetch(`/api/u/${UNI}/visit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fresh:!was}),keepalive:true}).catch(()=>{});
+}
+
+/* ---------- the working groups: /jussieu?groupes. Anyone proposes one, an admin accepts it, and the link given to
+   whoever proposed it changes it from then on. This device keeps the links it was given (TK). ---------- */
+const boss=()=>!!me&&me.role==='admin';             // the admins accept the groups (the wall itself is the coms')
+const TS={ouvert:'Ouvert',complet:'Complet',termine:'Terminé'};
+const teamUrl=k=>`${location.origin}/${UNI}?groupes#groupe=${k}`;
+const keyOf=id=>db.mine.find(t=>t.id===id)?.key||'';
+async function fetchTeams(){
+  try{
+    const keys=store.get(TK)||[];
+    const [s,m]=await Promise.all([api('GET',`/u/${UNI}/teams`),keys.length?api('POST',`/u/${UNI}/teams/mine`,{keys},''):{teams:[]}]);
+    db.teams=s.teams;db.waiting=s.waiting||[];db.teamsN=db.waiting.length;
+    db.mine=m.teams.map((t,k)=>t&&{...t,key:keys[k]}).filter(Boolean);
+    if(db.mine.length<keys.length)store.set(TK,db.mine.map(t=>t.key));   // a link that opens nothing any more is forgotten
+    state.teams=true;
+  }catch{return note('Connexion impossible pour l’instant','net',0)}
+  if(teamsOf())refresh();
+}
+function teamCard(t,wait){                           // wait: not online yet
+  const can=boss()||keyOf(t.id),long=t.body.length>330||t.body.split('\n').length>5,shut=long&&!state.open.has(t.id);
+  const line=(l,v)=>v?`<p class="tl"><small>${l}</small><span>${linkify(v)}</span></p>`:'';
+  return `<article class="tm s-${t.state}${wait?' wt':''}">
+    <h3${t.title.length>70?' class="lg2"':''}>${esc(t.title)}${wait?'<span class="tag">en attente</span>':t.state!=='ouvert'?`<span class="tag">${TS[t.state]}</span>`:''}</h3>
+    <div class="tb${shut?' clamp':''}">${linkify(t.body)}</div>${shut?`<button class="mo" data-a="tmore" data-id="${t.id}">Suite</button>`:''}
+    ${line('On cherche',t.seek)}${line('Contact',t.contact)}
+    <div class="acts">${t.docs?`<a class="btn sm" ${ext(t.docs)}>${ic('out')}<span>Documents</span></a>`:''}${wait&&boss()?`<button class="btn sm" data-a="tok" data-id="${t.id}">Accepter</button><button class="btn dg sm" data-a="tno" data-id="${t.id}">Refuser</button>`:''}${can?`<button class="btn out sm" data-a="tedit" data-id="${t.id}">Modifier</button>`:''}</div>
+    <p class="who">${stamp(t.ts)}</p></article>`;
+}
+function teamsView(){
+  if(!state.teams)return pageTop()+`<main id="main">${SK}</main>`;
+  const rank={ouvert:0,complet:1,termine:2},list=[...db.teams].sort((a,b)=>rank[a.state]-rank[b.state]||b.ts-a.ts);   // those that take people first, the last changed before the others
+  const wait=boss()?db.waiting:db.mine.filter(t=>t.status==='p');   // an admin: all those that wait. Anyone else: their own
+  return pageTop()+`<main id="main">${state.link?linkBox(state.link):''}
+    <button class="btn go" data-a="tnew">Proposer un groupe</button>
+    ${wait.length?`<h2 class="sec">En attente<small>${wait.length}</small></h2><div class="tms">${wait.map(t=>teamCard(t,true)).join('')}</div><h2 class="sec">Groupes<small>${list.length}</small></h2>`:''}
+    ${list.length?`<div class="tms"${wait.length?'':' style="margin-top:14px"'}>${list.map(t=>teamCard(t)).join('')}</div>`:'<p class="none">Aucun groupe</p>'}</main>`;
+}
+function teamSheet(t){                               // t: the group being changed
+  const v=t||{title:'',body:'',contact:'',seek:'',docs:'',state:'ouvert'};
+  const inp=(name,label,val,attrs='',cls='')=>`<label class="f${cls}"><span>${label}</span><input id="t-${name}" name="${name}" value="${esc(val)}" autocomplete="off" ${attrs}></label>`;
+  openSheet(`<form class="form" id="team" data-id="${t?t.id:''}" novalidate>
+    <h3 class="ft">${t?'Modifier':'Proposer'} · groupe</h3>
+    ${inp('title','Nom',v.title,'maxlength="200"',' big')}
+    <label class="f"><span>Description</span><textarea class="sm" id="t-body" name="body" maxlength="1500">${esc(v.body)}</textarea></label>
+    ${inp('contact','Contact (public)',v.contact,'maxlength="200" autocapitalize="off"')}
+    ${inp('seek','On cherche',v.seek,'maxlength="300"')}
+    ${inp('docs','Documents (lien)',v.docs,'maxlength="500" inputmode="url" autocapitalize="off" spellcheck="false"')}
+    ${t?`<fieldset class="f pick three"><legend>État</legend>${Object.entries(TS).map(([k,l])=>`<label><input type="radio" name="state" value="${k}"${v.state===k?' checked':''}><span>${l}</span></label>`).join('')}</fieldset>`:''}
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn go" type="submit">${t?'Enregistrer':'Envoyer'}</button>
+    ${t&&boss()?`<button class="lnk" type="button" data-a="tkey" data-id="${t.id}">Nouveau lien</button>`:''}
+    ${t?`<button class="lnk" type="button" data-a="tdel" data-id="${t.id}">Supprimer</button>`:''}</form>`);
+}
+const teamOf=id=>[...db.waiting,...db.mine,...db.teams].find(t=>t.id===id);
+async function submitTeam(f){
+  const btn=$('.go',f),id=+f.dataset.id||0,v=Object.fromEntries(new FormData(f)),t=k=>(v[k]||'').trim();
+  const data={title:t('title'),body:t('body'),contact:t('contact'),seek:t('seek'),docs:t('docs'),state:v.state||'ouvert'};
+  const bad=['title','body','contact'].filter(k=>!data[k]);
+  f.querySelectorAll('.bad').forEach(l=>l.classList.remove('bad'));
+  if(bad.length){bad.forEach(k=>f.elements[k].closest('label').classList.add('bad'));return shake(btn)}
+  if(btn.dataset.w)return;btn.dataset.w=1;btn.classList.add('wait');
+  try{
+    const r=await api('POST',`/u/${UNI}/teams${id?'/'+id:''}`,id?{data,key:keyOf(id)}:{data,website:v.website||''});
+    if(!id){                                          // its link: kept on this device, and shown once to be passed on
+      store.set(TK,[...(store.get(TK)||[]),r.key].slice(-30));
+      state.link={label:data.title,url:teamUrl(r.key),active:true};
+    }
+    closeSheet();note(id||r.online?'Enregistré':'Envoyé · en attente d’un admin','',5000);
+    await fetchTeams();render();if(!id)scrollTo(0,0);
+  }catch(e){delete btn.dataset.w;btn.classList.remove('wait');shake(btn);note(e.message||'Enregistrement impossible','',6000)}
+}
+
+/* ---------- the poster: the page's address as a QR code, to print ---------- */
+async function fetchQr(){
+  if(state.qr?.t===here())return;
+  try{state.qr={t:here(),rows:(await api('GET','/qr?t='+encodeURIComponent(here()))).rows}}
+  catch{return note('Connexion impossible pour l’instant','net',0)}
+  if(qrOf())render();
+}
+function qrView(){
+  const rows=state.qr?.t===here()?state.qr.rows:null,n=rows?rows.length:0;
+  let d='';
+  if(rows)rows.forEach((row,y)=>{for(let x=0;x<n;x++)if(row[x]==='1')d+=`M${x} ${y}h1v1h-1z`});
+  return `<header class="top">${mast(`<a class="month" href="/${esc(UNI)}" data-a="home" aria-label="Retour">${ic('left')}<span>${esc(uni.name||UNI)}</span></a>`)}</header>
+    <main id="main" class="poster"><div class="qr">${rows?`<svg viewBox="-4 -4 ${n+8} ${n+8}" shape-rendering="crispEdges" role="img" aria-label="QR code de ${esc(here())}"><path d="M-4-4h${n+8}v${n+8}h-${n+8}z" fill="#fff"/><path d="${d}"/></svg>`:''}</div>
+    <p class="adr">${esc(location.host+'/'+UNI)}</p><button class="btn" data-a="print">Imprimer</button></main>`;
+}
+
+/* ---------- one text in full ---------- */
+function rich(s){                                   // plain text: blank line = new paragraph, "# " = heading
+  let out='',buf=[];
+  const flush=()=>{if(buf.length)out+=`<p>${linkify(buf.join('\n'))}</p>`;buf=[]};
+  for(const l of s.split('\n')){
+    const h=l.match(/^#{1,3}\s+(.+)$/);
+    if(h){flush();out+=`<h3>${linkify(h[1])}</h3>`}else if(!l.trim())flush();else buf.push(l);
+  }
+  flush();return out;
+}
+function around(i){                                 // the texts just before and after this one, in its list (in its group, if it has one)
+  const l=of(i.kind).filter(x=>opens(x)&&x.group===i.group),k=l.findIndex(x=>x.id===i.id);
+  const a=(x,cls,label)=>x?`<a class="${cls}" href="/${esc(UNI)}/${x.id}" data-a="read" data-id="${x.id}"><small>${label}</small><b>${esc(x.title)}</b></a>`:'';
+  return k>=0&&l.length>1?`<nav class="pn">${a(l[k+1],'pv','← Plus ancien')}${a(l[k-1],'nx','Plus récent →')}</nav>`:'';
+}
+const back=()=>pathOf(...state.from);              // the wall or the list the reader came from
+function readView(){
+  const i=state.full?.id===ITEM?state.full:null;
+  const head=`<header class="top">${mast(`<a class="month" href="${esc(back())}" data-a="home" aria-label="Retour à la page de ${esc(uni.name||UNI)}">${ic('left')}<span>${esc(uni.name||UNI)}</span></a>`)}</header>`;
+  if(!i)return head+'<main id="main" class="read"><div class="sk"></div><div class="sk"></div></main>';
+  if(i.error)return head+`<main id="main" class="read"><p class="none">${esc(i.error)}</p></main>`;
+  return head+`<main id="main" class="read"><article>
+    <div class="hero" style="--k:var(${K[i.kind].hue})"><small>${K[i.kind].one}</small><h2>${esc(i.title)}</h2>
+      <p>${[i.kind!=='annonce'&&i.date&&dlong(i.date),i.group,i.source].filter(Boolean).map(esc).join(' · ')}</p></div>
+    ${i.body?`<div class="body">${rich(i.body)}</div>`:''}
+    <div class="acts">${i.file?`<a class="btn" ${pdfTo(i)}>PDF</a>`:''}${i.url?`<a class="btn" ${ext(i.url)}>${ic('out')}<span>${esc(host(i.url))}</span></a>`:''}<button class="btn out" data-a="share">${navigator.share?'Partager':'Copier l’adresse'}</button></div>
+    ${me?`<p class="who">${stamp(i.ts)}${i.by?' · '+esc(i.by):''}</p>
+      <div class="acts"><button class="btn out" data-a="edit" data-id="${i.id}">Modifier</button></div>`:''}
+    ${around(i)}
+  </article></main>`;
+}
+
+/* ---------- admins ---------- */
+// A newcomer: whoever proposes gets a number to pass on; the link is made where the number is typed, and shown there once.
+const linkBox=l=>`<div class="link"><small>${l.code?'Code':'Lien'} de ${esc(l.label)} · ${l.code||l.active?'':'actif après le vote · '}affiché une seule fois</small><code id="lk">${esc(l.url)}</code>
+  <div class="acts"><button class="btn" data-a="copy">Copier</button><button class="btn out" data-a="unlink">Fermer</button></div></div>`;
+// Two kinds of members: the admins keep the calendar, the coms keep the wall (CONSTITUTION.md). Each kind votes on its own;
+// each can also remove one of the other kind (rev: the server says who may be asked to go).
+// The assembly of the university (article 3): its admins and its coms, each kind on its own, accept who comes in and decide who goes out.
+const artOf=a=>a.article?`Article ${a.article}${a.about?' · '+esc(a.about):''}`:a.article===0?'Nouvel article':'Proposition';   // a text changes one article, or adds one
+const AK={add:'Nouveau·elle constituant·e',revoke:'Révocation · constituant·e',text:'Proposition'},AB={const:'constituant·es',admin:'admins',com:'coms'};
+const asmRow=(a,row)=>`<div class="${row}"><span class="b"><span class="k"><b>${a.kind==='text'?artOf(a):AK[a.kind]}</b>${a.by?' · '+esc(a.by):''}</span>${a.kind==='text'?`<span class="tx">${esc(a.text)}</span>`:`<strong>${esc(a.label)}</strong>`}
+    ${a.votes.map(v=>`<span class="d"><b>${v.yes} pour</b> · ${v.no} contre · il en faut ${v.need} sur ${v.n} ${AB[v.body]}</span>`).join('')}${a.kind==='add'?`<span class="d">code ${a.used?'utilisé':'non utilisé'}</span>`:''}</span>
+  ${a.can?`<span class="dec"><button class="sq no${a.mine===false?' mine':''}" data-a="avote" data-id="${a.id}" data-y="0" aria-label="Voter contre">${ic('x')}</button><button class="sq ok${a.mine===true?' mine':''}" data-a="avote" data-id="${a.id}" data-y="1" aria-label="Voter pour">${ic('check')}</button></span>`:''}</div>`;
+function peopleView(row){
+  const role=me.role,S={admin:'admins',com:'coms'},open=db.motions.filter(m=>m.status==='open'),done=db.motions.filter(m=>m.status!=='open').slice(0,8);
+  const asm=db.assembly,aopen=asm.acts.filter(a=>a.status==='open'),adone=asm.acts.filter(a=>a.status!=='open').slice(0,4);
+  const what=m=>m.kind==='add'?(m.role==='com'?'Nouveau·elle com':'Nouvel·le admin'):'Révocation · '+m.role;
+  const list=r=>{const all=db.admins.filter(a=>a.role===r&&a.status!=='pending'),n=all.filter(a=>a.status==='active').length;
+    return `<h2 class="sec">${r==='com'?'Coms':'Admins'}<small>${n}${r===role?` · majorité à ${Math.floor(n/2)+1}`:''}</small></h2>
+    ${all.map(a=>`<div class="arow"><b>${esc(a.label)}</b>${a.id===me.id?'<em>vous</em>':a.status==='invited'?'<em>code non utilisé</em>':''}${a.rev?`<button class="btn dg sm" data-a="revoke" data-id="${a.id}">Révoquer</button>`:''}</div>`).join('')}`};
+  return `${open.length||aopen.length?`<h2 class="sec">Votes en cours</h2>${open.map(m=>`<div class="${row}"><span class="b"><span class="k"><b>${what(m)}</b> · ${esc(m.by)}</span><strong>${esc(m.label)}</strong>
+        <span class="d"><b>${m.yes} pour</b> · ${m.no} contre · il en faut ${m.need} sur ${m.active} ${S[m.body]}${m.kind==='add'?` · code ${m.used?'utilisé':'non utilisé'}`:''}</span></span>
+      ${m.body===role?`<span class="dec"><button class="sq no${m.mine===false?' mine':''}" data-a="vote" data-id="${m.id}" data-y="0" aria-label="Voter contre">${ic('x')}</button><button class="sq ok${m.mine===true?' mine':''}" data-a="vote" data-id="${m.id}" data-y="1" aria-label="Voter pour">${ic('check')}</button></span>`:''}</div>`).join('')}${aopen.map(a=>asmRow(a,row)).join('')}`:''}
+    ${list(role)}
+    <h2 class="sec">Proposer un·e ${role}</h2>
+    <form class="form inline" id="cand" novalidate><label class="f"><span>Nom</span><input id="c-label" name="label" maxlength="40" autocomplete="off"></label><button class="btn" type="submit">Mettre au vote</button></form>
+    ${list(role==='com'?'admin':'com')}
+    <h2 class="sec">Assemblée<small>${asm.n}</small></h2>
+    <div class="arow"><b>/${esc(UNI)}/assemblee</b><a href="/${esc(UNI)}/assemblee">ouvrir</a></div>
+    ${asm.members.map(a=>`<div class="arow"><b>${esc(a.label)}</b>${a.status==='invited'?'<em>code non utilisé</em>':''}${a.rev?`<button class="btn dg sm" data-a="arevoke" data-id="${a.id}">Révoquer</button>`:''}</div>`).join('')}
+    <h2 class="sec">Retours<small>${db.retours.filter(r=>!r.done).length||''}</small></h2>
+    <div class="pad">${db.retours.map(r=>`<p class="${r.done?'ok':''}"><span>${esc(r.text)}</span><small>${esc(r.by)}</small></p>`).join('')}
+      <form class="form" id="retour" novalidate><textarea class="sm" id="rt-text" name="text" rows="2" maxlength="1000" aria-label="À changer ou à ajouter sur le site"></textarea><button class="btn" type="submit">Ajouter</button></form></div>
+    ${done.length||adone.length?`<h2 class="sec">Votes clos</h2>${done.map(m=>`<div class="arow"><b>${esc(m.label)}</b><em>${what(m)} · ${m.status==='passed'?'oui':'non'}</em></div>`).join('')}${adone.map(a=>`<div class="arow"><b>${esc(a.label)}</b><em>${AK[a.kind]} · ${a.status==='passed'?'oui':'non'}</em></div>`).join('')}`:''}`;
+}
+const trashView=()=>db.trash.map(t=>`<div class="pr"><span class="b"><span class="k"><b>${K[t.kind].one}</b> · ${stamp(t.gone)}</span><strong>${esc(t.title)}</strong></span>
+    <span class="dec"><button class="btn out sm" data-a="restore" data-id="${t.id}">Remettre</button><button class="btn dg sm" data-a="purge" data-id="${t.id}">Effacer</button></span></div>`).join('')||'<p class="none">Vide</p>';
+const WHAT={add:'Ajout',edit:'Modification',del:'Suppression',restore:'Remise en ligne',purge:'Effacement'};
+const logView=()=>db.log.map(l=>`<div class="pr"><span class="b"><span class="k"><b>${WHAT[l.what]}</b> · ${stamp(l.ts)} · ${esc(l.by)}</span><strong>${esc(l.title||'n° '+l.item)}</strong><span class="d">${K[l.kind].one}</span></span>
+    ${l.undo&&admin?`<span class="dec"><button class="btn out sm" data-a="revert" data-id="${l.id}">Annuler</button></span>`:''}</div>`).join('')||'<p class="none">Vide</p>';
+const codeView=()=>`<header class="top">${mast(`<a class="month" href="/${esc(UNI)}" data-a="home"><span>${esc(uni.name||UNI)}</span></a>`)}</header>
+  <main id="main" class="narrow">${state.link?linkBox(state.link):`<form class="form inline" id="join" novalidate><label class="f"><span>Code</span><input id="j-code" name="code" inputmode="numeric" autocomplete="off" maxlength="24"></label><button class="btn" type="submit">Valider</button></form>`}</main>`;
+function adminView(){                                // the members' own pages. An admin reads the journal; the trash is the coms'
+  const tabs=[['admins','Membres'],...(admin?[['corbeille','Corbeille'+(db.trash.length?' · '+db.trash.length:'')]]:[]),['journal','Journal']];
+  if(!admin&&state.adm==='corbeille')state.adm='admins';
+  return `<header class="top">${mast(`<span class="month"><span>${esc(me.label)}</span></span>`)}
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${state.adm===k?'on':''}" data-a="adm" data-t="${k}">${l}</button>`).join('')}</div></header>
+    <main id="main" class="narrow">${state.link?linkBox(state.link):''}${state.adm==='corbeille'?trashView():state.adm==='journal'?logView():peopleView('pr')}</main>`;
+}
+
+/* ---------- the assembly of a university: it alone changes its constitution (article 3). Everyone reads the names (article 4) ---------- */
+let asm=null;
+async function asmLoad(){
+  try{asm=await api('GET',`/u/${UNI}/assembly`);uni.name=asm.name;if(noteKind==='net')$('#note').hidden=true;refresh()}
+  catch(e){if(e.status===404){state.gone=true;render()}else note('Connexion impossible pour l’instant','net',0)}
+}
+const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+function md(s){                                     // the constitution is written in Markdown: headings, lists, tables, bold
+  let out='',mode='',buf=[];                          // mode: the list or the table that is open
+  const close=()=>{if(buf.length)out+=`<p>${inl(buf.join(' '))}</p>`;buf=[];out+=mode==='ul'?'</li></ul>':mode==='table'?'</table>':'';mode=''};
+  for(const l of s.split('\n')){
+    const h=l.match(/^(#{1,3})\s+(.+)$/),li=l.match(/^- (.+)$/),row=l.match(/^\|(.+)\|\s*$/);
+    if(li){if(mode==='ul')out+='</li><li>';else{close();out+='<ul><li>';mode='ul'}out+=inl(li[1])}
+    else if(mode==='ul'&&/^\s+\S/.test(l))out+=' '+inl(l.trim());   // an item that goes on, on the next line
+    else if(row){
+      if(/^[\s|:-]+$/.test(row[1]))continue;           // the line under the first row
+      const tag=mode==='table'?'td':'th';
+      if(mode!=='table'){close();out+='<table>';mode='table'}
+      out+=`<tr>${row[1].split('|').map(c=>`<${tag}>${inl(c.trim())}</${tag}>`).join('')}</tr>`;
+    }
+    else if(h){close();if(h[1].length>1)out+=`<h3>${inl(h[2])}</h3>`}   // its title is the name of the tab
+    else if(l.trim()){if(mode)close();buf.push(l.trim())}
+    else close();
+  }
+  close();return out;
+}
+const AS={passed:'votée',applied:'appliquée',refused:'refusée',rejected:'rejetée'};
+function asmView(){
+  const top=tabs=>pageTop(tabs?`<div class="tabs">${[['law','Constitution'],['asm','Assemblée']].map(([k,l])=>`<button class="${state.atab===k?'on':''}" data-a="atab" data-t="${k}">${l}</button>`).join('')}</div>`:'');   // under the tab « Constitution »: the text, and the assembly that changes it
+  if(codeOf())return top()+`<main id="main" class="narrow">${state.link?linkBox(state.link):`<form class="form inline" id="join" novalidate><label class="f"><span>Code</span><input id="j-code" name="code" inputmode="numeric" autocomplete="off" maxlength="24"></label><button class="btn" type="submit">Valider</button></form>`}</main>`;
+  if(!asm)return top(1)+`<main id="main" class="narrow">${SK}</main>`;
+  if(state.atab==='law')return top(1)+`<main id="main" class="read"><div class="body law">${md(asm.law)}</div></main>`;
+  const me=asm.me,n=asm.n,open=asm.acts.filter(a=>a.status==='open'),done=asm.acts.filter(a=>a.status!=='open');
+  const seats=asm.members.length+open.filter(a=>a.kind==='add').length;   // someone proposed already holds a seat
+  return top(1)+`<main id="main" class="narrow">${state.link?linkBox(state.link):''}
+    ${open.length?`<h2 class="sec">Votes en cours</h2>${open.map(a=>asmRow(a,'pr')).join('')}`:''}
+    <h2 class="sec">Constituant·es<small>${n} sur ${asm.max}${n>=asm.min?` · majorité à ${Math.floor(n/2)+1} · trois quarts à ${Math.ceil(n*3/4)}`:''}</small></h2>
+    ${asm.members.map(m=>`<div class="arow"><b>${esc(m.label)}</b>${me&&m.id===me.id?'<em>vous</em>':m.status==='invited'?'<em>code non utilisé</em>':''}</div>`).join('')}
+    ${me&&n>=asm.min?`${seats<asm.max?`<h2 class="sec">Proposer un·e constituant·e</h2>
+      <form class="form inline" id="acand" novalidate><label class="f"><span>Nom</span><input id="a-label" name="label" maxlength="40" autocomplete="off"></label><button class="btn" type="submit">Mettre au vote</button></form>`:''}
+      <h2 class="sec">Proposer un changement</h2>
+      <form class="form" id="atext" novalidate><label class="f sel"><span>Article</span><select id="a-article" name="article"><option value=""></option>${asm.articles.map((t,k)=>`<option value="${k+1}"${state.article===k+1?' selected':''}>${t?`${k+1}. ${esc(t)}`:`Article ${k+1}`}</option>`).join('')}<option value="0"${state.article===0?' selected':''}>Nouvel article</option></select></label>
+        <label class="f"><span>Texte</span><textarea class="sm" id="a-text" name="text" maxlength="3000">${esc(state.draft)}</textarea></label><button class="btn go" type="submit">Mettre au vote</button></form>`:''}
+    ${[['admins','Admins'],['coms','Coms']].map(([k,l])=>`<h2 class="sec">${l}<small>${asm[k].length}</small></h2>${asm[k].map(x=>`<div class="arow"><b>${esc(x)}</b></div>`).join('')}`).join('')}
+    ${done.length?`<h2 class="sec">Votes clos</h2>${done.map(a=>a.kind==='text'
+      ?`<div class="pr"><span class="b"><span class="k"><b>${artOf(a)} · ${AS[a.status]}</b>${a.by?' · '+esc(a.by):''}</span><span class="tx">${esc(a.text)}</span>${a.why?`<span class="d">${esc(a.why)}</span>`:''}</span></div>`
+      :`<div class="arow"><b>${esc(a.label)}</b><em>${AK[a.kind]} · ${a.status==='passed'?'oui':'non'}</em></div>`).join('')}`:''}</main>`;
+}
+
+function drawNav(){
+  if(ASM)return;                                 // the bottom bar: the rubriques of the list that is shown; admins also have the + and their own pages
+  const n=$('#nav'),k=state.filter,gs=state.tab==='page'&&!ITEM&&!qrOf()&&LISTS.includes(k)?groupsOf(k):[];
+  const pick=gs.length>1,bar=!state.gone&&(!!me||pick);
+  document.body.classList.toggle('adm',!!admin);document.body.classList.toggle('bar',bar);
+  n.hidden=!bar;n.className=bar&&pick?'gs':me&&!admin?'two':'';
+  if(!bar)return;
+  const add=admin?`<button class="add" data-a="new" aria-label="Ajouter à la page">${ic('plus')}</button>`:'';
+  if(pick){                                         // a tap shows that one alone, a second tap shows them all again
+    const row=l=>`<div class="gsc">${l.map(g=>{const on=state.group===g;
+      return `<a class="${on?'on':''}" href="${esc(pathOf(k,on?'':g))}" data-a="filt" data-f="${k}" data-g="${on?'':esc(g)}"><span>${esc(g)}</span></a>`}).join('')}</div>`;
+    const was=$('.gsc',n)?.scrollLeft||0;
+    n.innerHTML=admin&&gs.length===2?row([gs[0]])+add+row([gs[1]]):row(gs)+add;   // two: one on each side of the +, as in the calendar
+    const c=$('.gsc',n),on=$('.on',c);                // drawn again, the bar stays where it was slid to; the one that is lit is in sight
+    c.scrollLeft=on?on.offsetLeft-c.offsetLeft-(c.clientWidth-on.offsetWidth)/2:was;
+    return;
+  }
+  const open=db.motions.filter(m=>m.status==='open'&&m.body===me.role).length+db.assembly.acts.filter(a=>a.can).length;   // the votes that are mine to cast
+  n.innerHTML=`<button data-a="tab" data-t="page" class="${state.tab==='page'?'on':''}">Page</button>${add}
+    <button data-a="tab" data-t="adm" class="${state.tab==='adm'?'on':''}">Membres${open?`<b>${open}</b>`:''}</button>`;
+}
+function render(){
+  if(ASM&&!state.gone){document.title=`Assemblée constituante · ${asm?.name||UNI}`;$('#app').innerHTML=asmView();showTab();return void document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px')}
+  drawNav();
+  if(state.gone)return void($('#app').innerHTML=`<header class="top">${mast('<a class="month" href="/"><span>?</span></a>')}</header><main id="main"><p class="none">Page inconnue</p></main>`);
+  const i=ITEM&&state.full?.id===ITEM&&!state.full.error?state.full:null;
+  document.title=i?`${i.title} · Univpop ${uni.name}`:`Univpop · ${uni.name||UNI}`;
+  $('#app').innerHTML=ITEM?readView():codeOf()?codeView():state.tab==='adm'&&me?adminView():qrOf()?qrView():statsOf()?statsView():teamsOf()?teamsView():state.filter==='mur'?wallView():listView();
+  document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');
+  document.querySelectorAll('.chs').forEach(el=>{const n=el.querySelector('.now');el.scrollLeft=n?n.offsetLeft-el.clientWidth*.7:el.scrollWidth});   // many days slide: a chart opens on today
+  showTab();fitWall();
+}
+function refresh(){                                 // fresh data arrived: redraw without disturbing typing
+  const a=document.activeElement,typing=a&&$('#main')?.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName);
+  if(typing||$('#main .arm'))return drawNav();          // nor a button waiting for its second tap
+  if(statsOf()&&$('.chs')&&state.tab==='page')return drawNav();   // nor a chart someone is reading
+  render();
+}
+function route(){                                   // the address changed (a text opened, a list chosen, or back)
+  ITEM=itemOf();state.filter=filterOf();state.group=groupOf();if(ASM)state.atab=lawOf()?'law':'asm';
+  if(ITEM&&state.full?.id!==ITEM){state.full=null;fetchFull(ITEM)}
+  if(qrOf())fetchQr();
+  if(statsOf())fetchStats();
+  if(teamsOf())fetchTeams();
+  render();scrollTo(0,ITEM?0:state.y);
+}
+function go(path){history.pushState(null,'',path);route()}
+
+/* ---------- sheets ---------- */
+let closing=0;
+function openSheet(html){
+  clearTimeout(closing);
+  const w=$('#sheet');w.className='wrap';w.hidden=false;
+  w.innerHTML=`<div class="back" data-a="close"></div><section class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="in">${html}</div></section>`;
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  const w=$('#sheet');if(w.hidden)return;
+  const s=$('.sheet',w),b=$('.back',w);
+  s.style.transition='transform .2s ease-in';s.style.transform='translateY(110%)';b.style.opacity=0;
+  closing=setTimeout(()=>{w.hidden=true;w.innerHTML='';document.body.style.overflow=''},200);
+}
+function chooseSheet(){
+  openSheet(`<h3 class="ft">Ajouter</h3><div class="choose">${Object.entries(K).map(([k,v])=>
+    `<button data-a="add" data-k="${k}" style="--k:var(${v.hue})"><b>${v.one}</b></button>`).join('')}</div>`);
+}
+/* What is typed in a form is kept on this device until it is saved: closing the sheet by mistake,
+   a lost connection or a reloaded page lose nothing. */
+const dkey=(kind,id)=>`up-draft-${UNI}-${kind}-${id||'new'}`;
+const blank=kind=>({title:'',date:kind==='lien'||kind==='annonce'?'':today,url:'',source:'',body:'',net:'',level:2,file:'',
+  group:kind===state.filter&&groupsOf(kind).includes(state.group)?state.group:''});   // added from a group: into that group
+const DF=['title','date','url','source','body','net','level','group','file'];
+let formBase=null,draftT=0;                         // what the open form started from
+function formData(f){
+  const v=Object.fromEntries(new FormData(f)),t=k=>(v[k]||'').trim();
+  return {title:t('title'),date:v.date||'',url:t('url'),source:t('source'),body:t('body'),net:v.net||'',level:+(v.level??2),group:t('group'),file:v.file||''};
+}
+const pdfName={};                                   // the PDFs sent from this page, by fingerprint: the name of each, to show which one it is
+const pdfField=h=>`<div class="f pdf"><span>PDF</span><input type="hidden" name="file" value="${esc(h)}">${h
+  ?`<div class="has"><b>${ic('check')}${esc(pdfName[h]||'PDF')}</b><button class="btn dg sm" type="button" data-a="unpdf">Retirer</button></div>`
+  :`<label class="btn out"><input type="file" id="f-pdf" accept="application/pdf,.pdf" aria-label="Choisir un PDF">Choisir</label>`}</div>`;
+async function sendPdf(inp){                        // sent as soon as it is chosen; the form then only holds its fingerprint
+  const file=inp.files[0],box=inp.closest('.pdf'),f=inp.form;if(!file)return;
+  if(file.size>PDF_MAX){inp.value='';return note('PDF trop lourd : 10 Mo au plus','',6000)}
+  box.classList.add('wait');
+  try{
+    const r=await api('POST',`/u/${UNI}/files`,file);pdfName[r.file]=file.name;
+    if(box.isConnected){box.outerHTML=pdfField(r.file);keepDraft(f,formBase)}
+  }catch(e){box.classList.remove('wait');inp.value='';note(e.message||'Envoi impossible','',6000)}
+}
+function keepDraft(f,base){                         // nothing typed, or everything put back: no draft
+  const data=formData(f),key=dkey(f.dataset.kind,+f.dataset.id);
+  if(DF.every(k=>String(data[k])===String(base[k]??'')))store.del(key);else store.set(key,{data,ts:+f.dataset.ts||0});
+}
+function formSheet(kind,i){                         // i: the item being changed, in full
+  formBase=i||blank(kind);
+  const d=store.get(dkey(kind,i?.id)),v=d?{...formBase,...d.data}:formBase;
+  const draft=d?`<p class="draft"><span>Brouillon${i&&d.ts!==i.ts?' · modifié depuis par quelqu’un d’autre':''}</span><button type="button" data-a="undraft">Effacer</button></p>`:'';
+  const inp=(name,label,val,attrs='',cls='')=>`<label class="f${cls}"><span>${label}</span><input id="f-${name}" name="${name}" value="${esc(val)}" autocomplete="off" ${attrs}></label>`;
+  const addr='maxlength="500" inputmode="url" autocapitalize="off" spellcheck="false"';
+  const area=(cls,max)=>`<textarea${cls} id="f-body" name="body" maxlength="${max}">${esc(v.body)}</textarea>`;
+  const level=`<fieldset class="f pick six"><legend>Importance</legend>${[0,1,2,3,4,5].map(n=>
+    `<label><input type="radio" name="level" value="${n}"${+v.level===n?' checked':''}><span>${n}</span></label>`).join('')}</fieldset>`;
+  const fields=kind==='lien'
+    ?inp('url','Adresse',v.url,addr)
+      +`<fieldset class="f pick"><legend>Type</legend>${[['insta','Instagram'],['','Autre']].map(([n,l])=>
+        `<label><input type="radio" name="net" value="${n}"${v.net===n?' checked':''}><span>${l}</span></label>`).join('')}</fieldset>`
+      +inp('title','Nom',v.title,'maxlength="140"',' big')
+      +inp('source','Note',v.source,'maxlength="80"')
+    :kind==='annonce'
+    ?inp('title','Annonce',v.title,'maxlength="140"',' big')
+      +`<label class="f"><span>Détails</span>${area(' class="sm"',600)}</label>`
+      +inp('url','Lien',v.url,addr)+pdfField(v.file)
+      +inp('date','Jusqu’au',v.date,'type="date"')
+    :inp('title','Titre',v.title,'maxlength="140"',' big')
+      +`<div class="f2">${inp('date','Date',v.date,'type="date"')}${inp('source',kind==='cr'?'Rédigé par':'Source',v.source,'maxlength="80"')}</div>`
+      +inp('group','Rubrique',v.group,'maxlength="40"')
+      +(groupsOf(kind).length?`<div class="sug">${groupsOf(kind).map(g=>`<button class="btn out sm" type="button" data-a="grp" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:'')
+      +inp('url','Lien',v.url,addr)+pdfField(v.file)
+      +`<label class="f"><span>Texte</span>${area('',50000)}</label>`;
+  openSheet(`<form class="form" id="item" data-kind="${kind}" data-id="${i?i.id:''}" data-ts="${i?i.ts:''}" novalidate>
+    <h3 class="ft">${i?'Modifier':'Ajouter'} · ${K[kind].one.toLowerCase()}</h3>${draft}${fields}${level}
+    <button class="btn go" type="submit">Enregistrer</button>
+    ${i?`<button class="lnk" type="button" data-a="del" data-id="${i.id}">Supprimer</button>`:''}</form>`);
+}
+async function editSheet(id){                       // fetched fresh: the form must start from what is online now
+  try{const i=await api('GET',`/u/${UNI}/items/${id}`);formSheet(i.kind,i)}
+  catch(e){note(e.message||'Connexion impossible pour l’instant');load()}
+}
+async function submitItem(f){
+  const btn=$('.go',f),kind=f.dataset.kind,id=+f.dataset.id||0,data=formData(f);
+  const bad=[];
+  if(!data.title)bad.push('title');
+  if(kind==='lien'){if(!data.url)bad.push('url')}
+  else if(kind!=='annonce'){if(!data.date)bad.push('date');if(!data.url&&!data.body&&!data.file)bad.push('url','body')}
+  f.querySelectorAll('.bad').forEach(l=>l.classList.remove('bad'));
+  if(bad.length){bad.forEach(k=>f.elements[k].closest('label').classList.add('bad'));return shake(btn)}
+  if($('.pdf.wait',f))return shake(btn);              // its PDF is still on its way
+  if(btn.dataset.w)return;btn.dataset.w=1;btn.classList.add('wait');
+  try{
+    const r=await api('POST',`/u/${UNI}/items${id?'/'+id:''}`,id?{data,ts:+f.dataset.ts}:{kind,data});
+    clearTimeout(draftT);store.del(dkey(kind,id));
+    closeSheet();note('Enregistré');
+    if(ITEM===r.id)await fetchFull(r.id);
+    await load();
+  }catch(e){delete btn.dataset.w;btn.classList.remove('wait');shake(btn);note(e.message||'Enregistrement impossible','',6000)}
+}
+
+/* ---------- owner screen: the private link that starts each university ---------- */
+async function ownerView(){
+  let s;try{s=await api('GET','/owner',null,OWNER)}catch(e){$('#app').innerHTML=`<main class="plain"><p class="none">${esc(e.message)}</p></main>`;return}
+  $('#app').innerHTML=`<header class="top">${mast('<span class="month"><span>Clé</span></span>','Propriétaire')}</header>
+    <main id="main" class="narrow">${state.link?linkBox(state.link):''}
+    ${s.asks.length?`<h2 class="sec">Demandes<small>${s.asks.length}</small></h2>${s.asks.map(a=>`<div class="pr"><span class="b"><span class="k"><b>${esc(a.name)}</b> · ${stamp(a.ts)}</span>
+      ${[a.contact,a.places,a.note].filter(Boolean).map(x=>`<span class="tx">${esc(x)}</span>`).join('')}</span>
+      <span class="dec"><button class="btn dg sm" data-a="askdel" data-id="${a.id}">Effacer</button></span></div>`).join('')}`:''}
+    ${s.retours.length?`<h2 class="sec">Retours<small>${s.retours.filter(r=>!r.done).length||''}</small></h2>${s.retours.map(r=>`<div class="pr"><span class="b"><span class="k"><b>${esc(r.by)}</b> · ${esc(r.role)} · ${esc(r.uni)} · ${stamp(r.ts)}</span><span class="tx"${r.done?' style="text-decoration:line-through;color:var(--mute)"':''}>${esc(r.text)}</span></span>
+      <span class="dec"><button class="btn ${r.done?'out ':''}sm" data-a="retdone" data-id="${r.id}" data-on="${r.done?1:0}">Fait</button><button class="btn dg sm" data-a="retdel" data-id="${r.id}">Effacer</button></span></div>`).join('')}`:''}
+    ${s.unis.map(u=>`<h2 class="sec">${esc(u.name)}<small>${u.admins} admin${u.admins>1?'s':''} · ${u.coms} com${u.coms>1?'s':''} · ${u.consts} constituant·e${u.consts>1?'s':''}</small></h2>
+      <div class="arow"><b>/${esc(u.id)}</b><a href="/${esc(u.id)}">ouvrir</a></div>
+      ${['admin','com','const'].map(r=>u.left[r]?`<form class="form inline" data-own="first" data-uni="${esc(u.id)}" data-role="${r}" novalidate><label class="f"><span>${{admin:'Admin',com:'Com',const:'Constituant·e'}[r]} · encore ${u.left[r]}</span><input id="o-${esc(u.id)}-${r}" name="label" maxlength="40" autocomplete="off"></label><button class="btn" type="submit">Inscrire</button></form>`:'').join('')}
+      ${u.acts.map(a=>`<div class="pr"><span class="b"><span class="k"><b>${artOf(a)} · votée</b> · ${esc(a.by)}</span><span class="tx">${esc(a.text)}</span></span><span class="dec"><button class="btn dg sm" data-a="applied" data-id="${a.id}">Appliquer</button></span></div>
+      <form class="form inline" data-own="refuse" data-id="${a.id}" novalidate><label class="f"><span>Raison</span><input id="o-why-${a.id}" name="why" maxlength="300" autocomplete="off"></label><button class="btn out" type="submit">Refuser</button></form>`).join('')}`).join('')}</main>`;   // no university is opened from here: an update of the site does it (server.py --new-uni)
+}
+function askView(done){                              // /?nouvelle: another université populaire asks for its own pages. Only the owner reads it.
+  $('#app').innerHTML=`<header class="top">${mast('<a class="month" href="/"><span>Étendre</span></a>')}</header>
+    <main id="main" class="narrow">${done?'<p class="none">Demande envoyée</p>':`<form class="form" id="ask" novalidate>
+      <label class="f"><span>Université</span><input id="k-name" name="name" maxlength="60" autocomplete="off"></label>
+      <label class="f"><span>Lieux</span><input id="k-places" name="places" maxlength="300" autocomplete="off" placeholder="Atrium, Amphi"></label>
+      <label class="f"><span>Comment vous contacter (privé)</span><input id="k-contact" name="contact" maxlength="90" autocomplete="off" autocapitalize="off"></label>
+      <label class="f"><span>Message</span><textarea id="k-note" name="note" rows="4" maxlength="600"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn go" type="submit">Envoyer la demande</button></form>`}</main>`;
+}
+async function askSubmit(f){
+  const v=Object.fromEntries(new FormData(f)),bad=['name','contact'].filter(k=>!v[k].trim());
+  f.querySelectorAll('.bad').forEach(l=>l.classList.remove('bad'));
+  if(bad.length){bad.forEach(k=>f.elements[k].closest('label').classList.add('bad'));return shake($('.btn',f))}
+  try{
+    await api('POST','/asks',{name:v.name.trim(),places:v.places.trim(),contact:v.contact.trim(),note:v.note.trim(),website:v.website||''},'');
+    askView(true);scrollTo(0,0);
+  }catch(e){note(e.message)}
+}
+async function ownerSubmit(f){
+  const v=Object.fromEntries(new FormData(f));
+  try{
+    if(f.dataset.own==='first'){
+      const label=v.label.trim();if(!label)return shake($('.btn',f));
+      const c=f.dataset.role==='const';                 // whom the general assembly chose: up to ten admins and ten coms, the first six constituants
+      const r=await api('POST',`/owner/unis/${f.dataset.uni}/${c?'assembly':'name'}`,{label,role:f.dataset.role},OWNER);
+      state.link={label,url:`${location.origin}/${f.dataset.uni}${c?'/assemblee':''}#${r.role}=${r.token}`,active:true};
+    }else if(f.dataset.own==='refuse'){                 // a voted change the owner will not apply: only with the reason
+      if(!v.why.trim())return shake($('.btn',f));
+      await api('POST',`/owner/assembly/${+f.dataset.id}`,{applied:false,why:v.why.trim()},OWNER);
+    }
+    await ownerView();scrollTo(0,0);
+  }catch(e){note(e.message)}
+}
+
+/* ---------- events ---------- */
+function arm(el,label){                              // dangerous buttons ask twice
+  if(el.classList.contains('arm'))return true;
+  el.classList.add('arm');el.textContent='Confirmer ?';
+  setTimeout(()=>{if(el.isConnected&&!el.dataset.w){el.classList.remove('arm');el.textContent=label}},3500);
+  return false;
+}
+async function copy(text,el,fallback){
+  try{await navigator.clipboard.writeText(text);el.textContent='Copié'}
+  catch{if(fallback){const r=document.createRange();r.selectNodeContents(fallback);getSelection().removeAllRanges();getSelection().addRange(r)}else note(text,'',8000)}
+}
+const A={
+  tab:d=>{state.tab=d.t;state.y=0;if(ITEM||qrOf()||codeOf())go('/'+UNI);else{render();scrollTo(0,0)}},
+  adm:d=>{state.adm=d.t;render();scrollTo(0,0)},
+  filt:(d,el)=>{                                    // wall ↔ lists adds a step (Back returns); choosing a list replaces the address
+    state.y=0;
+    if(el.closest('.chips,#nav')){history.replaceState(null,'',pathOf(d.f,d.g));route()}else if(d.f!==state.filter||side())go(pathOf(d.f));else scrollTo(0,0);
+  },
+  read:d=>{if(!ITEM){state.y=scrollY;state.from=[state.filter,state.group]}go(`/${UNI}/${+d.id}`)},
+  home:()=>go(back()),
+  find:()=>{if(state.filter==='mur'){state.y=0;go(pathOf('tout'))}const q=$('#q');if(q){q.focus();q.select()}},
+  more:()=>{const y=scrollY,w=$('.wall');state.more=+w.dataset.shown+step(+w.dataset.n);render();scrollTo(0,y)},
+  new:()=>state.tab==='page'&&!ITEM&&K[state.filter]?formSheet(state.filter):chooseSheet(),
+  add:d=>formSheet(d.k),
+  edit:d=>editSheet(+d.id),
+  del:async(d,el)=>{
+    if(!arm(el,'Supprimer'))return;
+    el.dataset.w=1;
+    try{await api('POST',`/u/${UNI}/items/${+d.id}/delete`,{});clearTimeout(draftT);store.del(dkey($('#item')?.dataset.kind,+d.id));closeSheet();note('Supprimé');if(ITEM===+d.id)go('/'+UNI);await load()}
+    catch(e){delete el.dataset.w;note(e.message||'Suppression impossible');load()}
+  },
+  restore:d=>act(`/u/${UNI}/items/${+d.id}/restore`,{}),
+  purge:(d,el)=>{if(arm(el,'Effacer'))act(`/u/${UNI}/items/${+d.id}/purge`,{})},
+  revert:(d,el)=>{if(arm(el,'Annuler'))act(`/u/${UNI}/log/${+d.id}/revert`,{},r=>{if(state.full?.id===r.id)state.full=null})},
+  qr:()=>{state.tab='page';state.y=scrollY;go('/'+UNI+'?qr')},
+  stats:()=>{state.tab='page';state.y=0;if(statsOf())scrollTo(0,0);else go('/'+UNI+'?stats')},
+  teams:()=>{state.tab='page';state.y=0;if(teamsOf())scrollTo(0,0);else go('/'+UNI+'?groupes')},
+  tnew:()=>teamSheet(),
+  tedit:d=>{const t=teamOf(+d.id);if(t)teamSheet(t)},
+  tmore:d=>{const y=scrollY;state.open.add(+d.id);render();scrollTo(0,y)},
+  tok:d=>act(`/u/${UNI}/teams/${+d.id}/decide`,{accept:true}),
+  tno:(d,el)=>{if(arm(el,'Refuser'))act(`/u/${UNI}/teams/${+d.id}/decide`,{accept:false})},
+  tdel:async(d,el)=>{
+    if(!arm(el,'Supprimer'))return;
+    el.dataset.w=1;
+    try{await api('POST',`/u/${UNI}/teams/${+d.id}/delete`,{key:keyOf(+d.id)});closeSheet();note('Supprimé');await fetchTeams();render()}
+    catch(e){delete el.dataset.w;note(e.message||'Suppression impossible');fetchTeams()}
+  },
+  tkey:async(d,el)=>{                               // the group lost its link: another one, and the old one opens nothing
+    if(!arm(el,'Nouveau lien'))return;
+    el.dataset.w=1;
+    try{const r=await api('POST',`/u/${UNI}/teams/${+d.id}/key`,{});state.link={label:teamOf(+d.id)?.title||'',url:teamUrl(r.key),active:true};closeSheet();await fetchTeams();render();scrollTo(0,0)}
+    catch(e){delete el.dataset.w;note(e.message||'Enregistrement impossible')}
+  },
+  print:()=>window.print(),
+  close:closeSheet,
+  share:(d,el)=>{if(navigator.share)navigator.share({title:document.title,url:location.href}).catch(()=>{});else copy(location.href,el)},
+  grp:(d,el)=>{const f=el.form;f.elements.group.value=d.g;keepDraft(f,formBase)},
+  unpdf:(d,el)=>{const f=el.form;el.closest('.pdf').outerHTML=pdfField('');keepDraft(f,formBase)},
+  undraft:()=>{const f=$('#item'),id=+f.dataset.id;clearTimeout(draftT);store.del(dkey(f.dataset.kind,id));id?editSheet(id):formSheet(f.dataset.kind)},
+  vote:d=>act(`/u/${UNI}/motions/${+d.id}/vote`,{yes:d.y==='1'}),
+  atab:d=>{history.replaceState(null,'',HOME+(d.t==='law'?'?constitution':''));state.atab=d.t;render();scrollTo(0,0)},
+  avote:d=>act(`/u/${UNI}/assembly/${ASM?'acts/':''}${+d.id}/vote`,{yes:d.y==='1'}),   // a constituant here, an admin or a com from their own pages
+  arevoke:(d,el)=>{if(arm(el,'Révoquer'))act(`/u/${UNI}/assembly`,{target:+d.id})},
+  retdone:async d=>{try{await api('POST',`/owner/retours/${+d.id}`,{op:d.on==='1'?'undo':'done'},OWNER);await ownerView()}catch(e){note(e.message)}},
+  retdel:async(d,el)=>{if(!arm(el,'Effacer'))return;try{await api('POST',`/owner/retours/${+d.id}`,{op:'erase'},OWNER);await ownerView()}catch(e){note(e.message)}},
+  askdel:async(d,el)=>{if(!arm(el,'Effacer'))return;try{await api('POST',`/owner/asks/${+d.id}`,{},OWNER);await ownerView()}catch(e){note(e.message)}},
+  applied:async(d,el)=>{if(!arm(el,'Appliquer'))return;try{await api('POST',`/owner/assembly/${+d.id}`,{applied:true},OWNER);await ownerView()}catch(e){note(e.message)}},
+  revoke:(d,el)=>{if(arm(el,'Révoquer'))act(`/u/${UNI}/motions`,{kind:'revoke',target:+d.id})},
+  copy:(d,el)=>copy(state.link.url,el,$('#lk')),
+  unlink:()=>{state.link=null;OWNER?ownerView():codeOf()?go(HOME):render()}
+};
+// A finger is wider than a drawn button: a tap that lands on nothing goes to the nearest control within NEAR px. A tap right on something is never moved.
+const HIT='a[href],button,[data-a],input,select,textarea,label,summary',NEAR=16;let finger=false;
+document.addEventListener('pointerdown',e=>{finger=e.pointerType!=='mouse'},true);
+document.addEventListener('click',e=>{
+  if(!finger||!e.target.closest||e.target.closest(HIT))return;
+  const x=e.clientX,y=e.clientY,in_=(v,a,b)=>Math.max(a,Math.min(v,b));let best=null,bd=NEAR;
+  for(const el of document.querySelectorAll(HIT)){
+    const r=el.getBoundingClientRect();if(el.disabled||!r.width||!r.height)continue;
+    const d=Math.hypot(x-in_(x,r.left,r.right),y-in_(y,r.top,r.bottom));if(d>=bd)continue;
+    const top=document.elementFromPoint(in_(x,r.left+1,r.right-1),in_(y,r.top+1,r.bottom-1));   // not one hidden under a sheet or the header
+    if(top&&el.contains(top)){best=el;bd=d}
+  }
+  if(!best)return;
+  e.preventDefault();e.stopPropagation();
+  /^(SELECT|TEXTAREA)$/.test(best.tagName)||best.tagName==='INPUT'&&!/^(checkbox|radio|file|button|submit)$/.test(best.type)?best.focus():best.click();
+},true);
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  if(el.tagName==='A'){                               // a real address underneath: let "open in a new tab" work
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;
+    e.preventDefault();
+  }
+  A[el.dataset.a]?.(el.dataset,el);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.id==='q')e.target.blur()});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.dataset.own)return ownerSubmit(f);
+  if(f.id==='ask')return askSubmit(f);
+  if(f.id==='retour'){
+    const text=f.elements.text.value.trim();if(!text)return shake($('.btn',f));
+    f.elements.text.blur();
+    return act(`/u/${UNI}/retours`,{text},()=>f.reset());
+  }
+  if(f.id==='cand'){
+    const label=f.elements.label.value.trim();if(!label)return shake($('.btn',f));
+    f.elements.label.blur();
+    return act(`/u/${UNI}/motions`,{kind:'add',label},r=>{state.link={label,code:true,url:`${here()}?code\n${r.code.replace(/(\d{4})(?=\d)/g,'$1 ')}`};scrollTo(0,0)});
+  }
+  if(f.id==='join'){                                // the number makes the link here, on the device of the person it is for
+    const code=f.elements.code.value.replace(/\D/g,'');if(code.length!==12)return shake($('.btn',f));
+    f.elements.code.blur();
+    return act(`/u/${UNI}${ASM?'/assembly':''}/join`,{code},r=>{TOKEN=r.token;store.set(KEY,TOKEN);state.link={label:r.label,url:`${here()}#${r.role}=${r.token}`,active:r.active}});
+  }
+  if(f.id==='acand'){                               // a constituant proposes someone: the same number to pass on
+    const label=f.elements.label.value.trim();if(!label)return shake($('.btn',f));
+    f.elements.label.blur();
+    return act(`/u/${UNI}/assembly/acts`,{kind:'add',label},r=>{state.link={label,code:true,url:`${here()}?code\n${r.code.replace(/(\d{4})(?=\d)/g,'$1 ')}`};scrollTo(0,0)});
+  }
+  if(f.id==='atext'){                               // a change to the constitution, in words: kept until it is sent
+    const text=f.elements.text.value.trim(),art=f.elements.article.value;
+    f.elements.article.closest('label').classList.toggle('bad',art==='');f.elements.text.closest('label').classList.toggle('bad',!text);
+    if(art===''||!text)return shake($('.btn',f));
+    f.elements.text.blur();
+    return act(`/u/${UNI}/assembly/acts`,{kind:'text',article:+art,text},()=>{state.draft='';state.article=null;scrollTo(0,0)});
+  }
+  if(f.id==='team')return submitTeam(f);
+  if(f.id==='item')submitItem(f);
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){state.q=e.target.value;return seek()}
+  if(e.target.id==='a-text'){state.draft=e.target.value;return}
+  const f=e.target.form;
+  if(!f||f.id!=='item')return;
+  const base=formBase;clearTimeout(draftT);draftT=setTimeout(()=>keepDraft(f,base),300);   // also runs if the sheet was closed meanwhile
+  if(f.dataset.kind!=='lien')return;                  // typing the address of a link chooses what it is, until the admin chooses
+  if(e.target.name==='net')f.dataset.set=1;
+  if(e.target.name==='url'&&!f.dataset.set&&!f.dataset.id){
+    const u=e.target.value.trim().toLowerCase();
+    const net=/^@|instagram\.com/.test(u)?'insta':'';
+    for(const r of f.elements.net)r.checked=r.value===net;
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='f-pdf')sendPdf(e.target);
+  if(e.target.id==='a-article')state.article=e.target.value===''?null:+e.target.value;   // kept like the text, if the page draws itself again
+});
+addEventListener('popstate',()=>{closeSheet();route()});
+let wallT=0;                                        // the window changed size: other columns, or the same ones wider
+addEventListener('resize',()=>{clearTimeout(wallT);wallT=setTimeout(()=>{const w=$('.wall');if(w&&(cols()!==+w.dataset.n||SM&&wallW()!==+w.dataset.cw))render();else fitWall()},120)});
+document.fonts?.addEventListener?.('loadingdone',fitWall);   // the titles were measured before their font arrived
+
+/* drag a sheet down to close it */
+let dr=null;
+document.addEventListener('touchstart',e=>{if(e.target.closest('.grab'))dr={y:e.touches[0].clientY,el:$('.sheet')}},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!dr)return;const dy=Math.max(0,e.touches[0].clientY-dr.y);
+  dr.dy=dy;dr.el.style.transition='none';dr.el.style.transform=`translateY(${dy}px)`;
+},{passive:true});
+document.addEventListener('touchend',()=>{
+  if(!dr)return;
+  if(dr.dy>110)closeSheet();else{dr.el.style.transition='transform .2s';dr.el.style.transform=''}
+  dr=null;
+},{passive:true});
+
+/* ---------- boot ---------- */
+async function showMaj(){                           // what the last update brought, shown once to each admin and each com on each device, here or in the calendar (maj/maj.json)
+  if(!me||!$('#sheet').hidden)return;
+  let m;try{const r=await fetch('/maj/maj.json',{cache:'no-store'});if(!r.ok)return;m=await r.json()}catch{return}
+  if(!m.id||store.get('up-maj')===m.id||!$('#sheet').hidden)return;
+  store.set('up-maj',m.id);if(store.get('up-maj')!==m.id)return;   // nothing is remembered here (a private window): not shown, rather than shown at every page
+  openSheet(`<div class="maj"><h3 class="ft">${esc(m.title)}</h3>${m.items.map(x=>`<h4>${esc(x.t)}</h4><p class="w">${esc(x.w)}</p><ul>${x.l.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+    ${x.img.map(([f,alt])=>`<img src="/maj/${esc(f)}" alt="${esc(alt)}" loading="lazy" width="800" height="568">`).join('')}`).join('')}
+    <button class="btn go" data-a="close">Fermer</button></div>`);
+}
+
+async function showNews(){                          // one line for everyone, shown once on each device, here or in the calendar (maj/annonce.json: {"id","uni","text"}; an empty file shows nothing)
+  if(!UNI||ITEM||!$('#sheet').hidden)return;
+  let m;try{const r=await fetch('/maj/annonce.json',{cache:'no-store'});if(!r.ok)return;m=await r.json()}catch{return}
+  if(!m.id||!m.text||m.uni&&m.uni!==UNI||store.get('up-news')===m.id||!$('#sheet').hidden)return;
+  store.set('up-news',m.id);if(store.get('up-news')!==m.id)return;
+  openSheet(`<div class="news"><p>${esc(m.text)}</p><button class="btn go" data-a="close">Fermer</button></div>`);
+}
+
+async function boot(){
+  if(OWNER)return ownerView();
+  if(ASM){
+    render();await asmLoad();
+    if(TOKEN&&asm&&!asm.me)note('Lien inactif','',6000);
+    setInterval(()=>{if(document.visibilityState==='visible'&&!busy)asmLoad()},60000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')asmLoad()});
+    return;
+  }
+  if(!UNI){                                         // no university in the address: go to the only one, or let people choose
+    if(location.search==='?nouvelle')return askView();
+    try{
+      const us=await api('GET','/unis');
+      if(us.length===1)return location.replace('/'+us[0].id);
+      $('#app').innerHTML=`${grow()}<header class="top">${mast('<span class="month"><span>Universités</span></span>')}</header><main class="plain narrow" id="main">${us.map(u=>`<a href="/${esc(u.id)}">${esc(u.name)}</a>`).join('')}</main>`;
+    }catch{note('Connexion impossible pour l’instant','net',0)}
+    return;
+  }
+  render();
+  if(ITEM)fetchFull(ITEM);
+  if(qrOf())fetchQr();
+  if(statsOf())fetchStats();
+  await load();
+  if(TOKEN&&!me&&!state.gone)note('Lien inactif','',6000);
+  await showNews();showMaj();
+  setInterval(()=>{if(document.visibilityState==='visible'&&!busy)load()},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+}
+addEventListener('hashchange',()=>{if(/^#(admin|com|const|owner|groupe)=/.test(location.hash))location.reload()});  // a personal link pasted while the page is open
+boot();
+</script>
+</body>
+</html>

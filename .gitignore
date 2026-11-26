@@ -1,0 +1,11 @@
+# the calendar itself and anything secret never go in the repository
+*.sqlite
+*.sqlite-*
+backups/
+sync.json
+*.log
+.env
+
+__pycache__/
+*.pyc
+.DS_Store
