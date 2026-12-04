@@ -39,6 +39,15 @@ class Links(Base):
         self.app.tx(lambda c: self.app.link(c, "Saclay"))
         self.assertEqual(len(self.app.tx(self.app.unis)), 1)
 
+    def test_rename_keeps_the_address(self):
+        self.assertEqual(self.app.tx(lambda c: self.app.rename(c, "jussieu", "Sorbonne Université")), "Sorbonne Université")
+        self.assertEqual(self.app.tx(self.app.unis), [{"id": "jussieu", "name": "Sorbonne Université"}])
+        for bad in ("", "   "):
+            with self.assertRaises(server.Err):
+                self.app.tx(lambda c: self.app.rename(c, "jussieu", bad))
+        with self.assertRaises(server.Err):
+            self.app.tx(lambda c: self.app.rename(c, "nulle-part", "Nom"))
+
     def test_only_https_addresses(self):
         for bad in ("http://saclay.univpop.fr", "javascript:alert(1)", "https://a.fr/x/y", "https://a.fr/?q=1", ""):
             with self.assertRaises(server.Err):

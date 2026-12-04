@@ -15,6 +15,7 @@
 | Lien propriétaire | fin de l'installation, une seule fois |
 | Mettre à jour | `sudo bash ~/univpop-code/deploy/update.sh` |
 | Nouveau lien propriétaire | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --reset-owner --init` |
+| Renommer | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --rename-uni saclay "Nouveau nom"` |
 | Lister une autre université | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --link "Nom" https://…` |
 | La retirer | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --unlink "Nom"` |
 | Programme | `/opt/univpop` |
@@ -481,6 +482,18 @@ Commence par me demander ce que je vois dans le navigateur, puis de coller ce qu
 <summary>Les lieux et les salles</summary>
 
 Pas besoin du serveur : un·e admin les change depuis le calendrier du site.
+</details>
+
+<details>
+<summary>Le nom de l'université</summary>
+
+Avec le mot qui suit le `/` dans l'adresse du site (`saclay`), puis le nouveau nom :
+
+```bash
+sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --rename-uni saclay "Paris-Saclay"
+```
+
+Seul le nom affiché change. L'adresse et tous les liens déjà donnés restent les mêmes.
 </details>
 
 <details>

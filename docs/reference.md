@@ -66,6 +66,7 @@ The guides for those who install are in `docs/` (French and English).
   3. Here, `--moved saclay https://saclay.univpop.fr` then `sudo systemctl restart univpop`: its pages send people
      to the same page over there, it stays in the list, and nothing of it is read or changed here any more
      (its data stays in this database). `--moved saclay` alone brings it back.
+- **`--rename-uni saclay "Paris-Saclay"`**: changes the name the pages show. The address (`/saclay`) and every link stay.
 - `--init` opens the database, brings it up to date, prints the owner link if it has none, and stops.
 
 ## Addresses
@@ -531,8 +532,8 @@ of today alone; the chart has the other days.
 
 ## Another université populaire
 
-`/?nouvelle` (« Étendre Univpop à votre université populaire », a small line above the header of a
-wall and of the list of universities) is a form: the name of the university, its places, a way to be
+A blue line above the header of a wall and of the list of universities, « Univpop est devenu open source ! »,
+leads to the public repository, where the guide is. `/?nouvelle` (linked from `docs/rejoindre.md`) is a form: the name of the university, its places, a way to be
 reached, a message. Nothing is created. The request is kept for the owner only, who reads it on the
 owner link (« Demandes »), answers by their own means, and erases it, contact included. The server
 sends no mail: the owner sees a request when opening the owner link. Requests are held back like

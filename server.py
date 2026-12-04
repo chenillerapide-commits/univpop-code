@@ -777,6 +777,16 @@ class App:
         out += [{"id": "", "name": k, "url": v} for k, v in self.stored(c, "links").items()]
         return sorted(out, key=lambda u: fold(u["name"]))
 
+    def rename(self, c, uni, name):
+        """Its name as the pages show it. Its address (/saclay) stays: every link already given keeps working.
+        Command line only (--rename-uni)."""
+        self.uni(c, uni)
+        name = text(name, 60, "nom")
+        if not name:
+            raise Err(400, "Nom invalide")
+        c.execute("UPDATE unis SET name=? WHERE id=?", (name, uni))
+        return name
+
     def link(self, c, name, url=None):
         """A university that lives on another server, listed with those of this one. Command line only (--link, --unlink)."""
         name, links = text(name, 60, "nom"), self.stored(c, "links")
@@ -2480,6 +2490,8 @@ def main():
                     help="open a university with the places of its calendar, then stop: --new-uni Nanterre 'Bât. A' Pelouse")
     ap.add_argument("--init", action="store_true",
                     help="open the database, bring it up to date, print the owner link if it has none, then stop")
+    ap.add_argument("--rename-uni", nargs=2, metavar=("UNI", "NAME"),
+                    help="change the name the pages show (its address stays), then stop: --rename-uni saclay 'Paris-Saclay'")
     ap.add_argument("--link", nargs=2, metavar=("NAME", "URL"),
                     help="list a university that lives on another server, then stop: --link Saclay https://saclay.univpop.fr")
     ap.add_argument("--unlink", metavar="NAME", help="take it off the list, then stop")
@@ -2522,8 +2534,10 @@ def main():
     if app.first_made:
         print(f"Université ajoutée : /{app.first_made}")
         return
-    if args.link or args.unlink or args.moved:
+    if args.link or args.unlink or args.moved or args.rename_uni:
         try:
+            if args.rename_uni:
+                print(f"/{args.rename_uni[0]} : {app.tx(lambda c: app.rename(c, *args.rename_uni))}")
             if args.link:
                 print(f"Lié : {app.tx(lambda c: app.link(c, *args.link))}")
             if args.unlink:

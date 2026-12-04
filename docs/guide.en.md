@@ -15,6 +15,7 @@
 | Owner link | end of the install, once only |
 | Update | `sudo bash ~/univpop-code/deploy/update.sh` |
 | New owner link | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --reset-owner --init` |
+| Rename | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --rename-uni saclay "New name"` |
 | List another university | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --link "Name" https://…` |
 | Remove it | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --unlink "Name"` |
 | Program | `/opt/univpop` |
@@ -480,6 +481,18 @@ Start by asking me what I see in the browser, then to paste what these three com
 <summary>The places and the rooms</summary>
 
 No need for the server: an admin changes them from the site's calendar.
+</details>
+
+<details>
+<summary>The university's name</summary>
+
+With the word that follows the `/` in the site's address (`saclay`), then the new name:
+
+```bash
+sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --rename-uni saclay "Paris-Saclay"
+```
+
+Only the name shown changes. The address and every link already given stay the same.
 </details>
 
 <details>

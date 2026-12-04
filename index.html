@@ -19,7 +19,7 @@
    are one tap away, and so is the calendar (calendrier.html, the same look). */
 :root{
   --paper:#e8e1d1; --field:#f4efe3; --ink:#141210; --mute:#6d675b; --faint:rgba(20,18,16,.16);
-  --red:#cf2a1c; --on-red:#fff5e6;
+  --red:#cf2a1c; --on-red:#fff5e6; --blue:#1d3fb5;
   --teal:#1d5b6e; --plum:#7b2f6b; --ochre:#d39400;    /* plum: Instagram; ochre: the band above the header */
   --leaf:#3d6b2a;                                     /* a class of the calendar, on the wall */
   --green:#2f6b2a;                                    /* a link inside a text; darker than the calendar's green, to read well as text */
@@ -118,7 +118,7 @@ body.adm .wall.sm .tg{top:6px;left:30px}
 .wall.sm .ed svg{width:14px;height:14px}
 .wall.sm .lv{font-size:15px}
 .next{flex:none;width:100%;margin-top:6px}
-.grow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px var(--gr) 7px var(--gl);font:700 12.5px/1.2 var(--text);text-transform:uppercase;letter-spacing:.07em;text-align:center;color:var(--ink);background:var(--ochre);text-decoration:none}   /* above the header: it scrolls away */
+.grow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px var(--gr) 7px var(--gl);font:700 12.5px/1.2 var(--text);text-transform:uppercase;letter-spacing:.07em;text-align:center;color:var(--on-red);background:var(--blue);text-decoration:none}   /* above the header: it scrolls away */
 .grow svg{width:15px;height:15px}
 .ct{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-bottom:10px;padding:10px 12px;background:var(--ochre);color:var(--ink);text-decoration:none;font:700 12.5px/1.2 var(--text);text-transform:uppercase;letter-spacing:.07em}
 .ct b{font:700 15px/1.2 var(--text);text-transform:none;letter-spacing:0;user-select:all;overflow-wrap:anywhere}
@@ -753,7 +753,7 @@ const ctBox=()=>{                                   // where to write to this un
 };
 const SRC='https://github.com/chenillerapide-commits/univpop-code';   // the code of the site, public (AGPL-3.0)
 const SK='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
-const grow=()=>`<a class="grow" href="/?nouvelle"><span>Étendre Univpop à votre université populaire</span>${ic('out')}</a>`;   // another université populaire asks for its own pages
+const grow=()=>`<a class="grow" href="${SRC}" target="_blank" rel="noopener"><span>Univpop est devenu open source !</span>${ic('out')}</a>`;   // the code and the guide, for another université populaire to start its own
 const step=N=>N>3&&!SM?60:30;                            // how many blocks at a time: a few screens
 function wallView(){
   const list=[...db.items.filter(i=>admin||live(i)),...coming()].sort(order),N=cols();
