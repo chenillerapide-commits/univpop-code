@@ -1,0 +1,123 @@
+# Follows the install guide on a fresh Ubuntu 24.04 machine: first install, update, a refused name,
+# a lost owner link, backup, and a move to another server. HTTPS (certbot) needs a real address and is not run here.
+name: install
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    env:
+      AT: test.univpop.example
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        run: python3 -W error -m unittest
+      - name: The code as the guide fetches it
+        run: git clone "$GITHUB_WORKSPACE" ~/univpop-site
+      - name: A machine with nothing on it
+        run: |
+          sudo systemctl disable --now apache2 nginx 2>/dev/null || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y -qq 'nginx*' 'libnginx*' certbot python3-certbot-nginx nftables >/dev/null
+          sudo rm -rf /etc/nginx /var/lib/nginx
+          ! command -v nginx
+      - name: A refused name leaves nothing behind
+        run: |
+          cd ~
+          if sudo bash univpop-site/deploy/install.sh $AT "api" "Lieu"; then echo "a refused name was accepted"; exit 1; fi
+          sudo test ! -e /var/lib/univpop/data.sqlite
+      - name: First install (step 2 of the guide)
+        run: |
+          cd ~
+          sudo bash univpop-site/deploy/install.sh $AT "Saclay" "MaPS (bât. 399)" "Pelouse" | tee out.txt
+          grep -q "Université ajoutée : /saclay" out.txt
+          grep -q "The site answers on http://$AT/" out.txt
+          grep -q "certbot --nginx --redirect -d $AT" out.txt
+          test "$(grep -c '#owner=' out.txt)" = 2
+          grep -o '#owner=[A-Za-z0-9_-]*' out.txt | head -n 1 > owner.txt
+      - name: The site answers as a visitor sees it
+        run: |
+          get() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H "Host: $AT" "http://127.0.0.1$1"; }
+          curl -s -H "Host: $AT" http://127.0.0.1/api/unis | tee unis.json
+          grep -q '"id": "saclay", "name": "Saclay"' unis.json
+          test "$(grep -o '"id"' unis.json | wc -l)" = 1
+          get / | grep -q "^302 .*/saclay$"
+          get /saclay | grep -q "^200"
+          get /saclay/calendrier | grep -q "^200"
+          get /saclay/assemblee | grep -q "^200"
+          get /saclay/calendrier.ics | grep -q "^200"
+          curl -s -H "Host: $AT" http://127.0.0.1/api/u/saclay/state | grep -q "MaPS"
+      - name: The owner link opens the owner's screen, and names a first admin
+        run: |
+          KEY="$(sed 's/#owner=//' ~/owner.txt)"
+          curl -s -H "Host: $AT" -H "Authorization: Bearer $KEY" http://127.0.0.1/api/owner | grep -q '"saclay"'
+          curl -s -X POST -H "Host: $AT" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+            -d '{"label":"Camille","role":"admin"}' http://127.0.0.1/api/owner/unis/saclay/name | grep -q '"token"'
+      - name: Update (deploy/update.sh)
+        run: |
+          sudo bash ~/univpop-site/deploy/update.sh | tee up.txt
+          grep -q "Existing data kept" up.txt
+          grep -q "The site answers on http://$AT/" up.txt
+          ! grep -q '#owner=' up.txt
+          curl -s -H "Host: $AT" http://127.0.0.1/api/unis | grep -q '"saclay"'
+      - name: The services are in place
+        run: |
+          systemctl is-active univpop nginx
+          systemctl is-enabled univpop univpop-backup.timer
+          sudo ls /var/lib/univpop/backups | grep -q sqlite
+      - name: A lost owner link
+        run: |
+          sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --reset-owner --init | tee new.txt
+          grep -q '#owner=' new.txt
+          OLD="$(sed 's/#owner=//' ~/owner.txt)"; NEW="$(grep -o '#owner=[A-Za-z0-9_-]*' new.txt | sed 's/#owner=//')"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $AT" -H "Authorization: Bearer $OLD" http://127.0.0.1/api/owner)" != 200
+          curl -s -H "Host: $AT" -H "Authorization: Bearer $NEW" http://127.0.0.1/api/owner | grep -q '"saclay"'
+          echo "$NEW" > ~/newowner.txt
+      - name: The list of the other universities
+        run: |
+          sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --link "Jussieu" https://univpop.fr/jussieu
+          sleep 3
+          curl -s -H "Host: $AT" http://127.0.0.1/api/unis | grep -q 'https://univpop.fr/jussieu'
+          sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --unlink "Jussieu"
+      - name: Back up, as the guide says
+        run: |
+          sudo tar -C /var/lib/univpop -czf ~/backup.tar.gz backups
+          tar -tzf ~/backup.tar.gz | grep -q 'calendrier-.*sqlite'
+      - name: Go back to a backup
+        run: |
+          COPY="$(sudo ls /var/lib/univpop/backups | grep sqlite | tail -n 1)"
+          sudo systemctl stop univpop
+          sudo -u univpop cp "/var/lib/univpop/backups/$COPY" /var/lib/univpop/data.sqlite
+          sudo systemctl start univpop
+          sleep 2
+          curl -s -H "Host: $AT" http://127.0.0.1/api/unis | grep -q '"saclay"'
+          # the copy is from before the owner link was replaced: the link of that time is the one that works again
+          curl -s -H "Host: $AT" -H "Authorization: Bearer $(sed 's/#owner=//' ~/owner.txt)" http://127.0.0.1/api/owner | grep -q '"saclay"'
+      - name: Move to another server (the same one, emptied)
+        run: |
+          sudo systemctl stop univpop
+          sudo tar -C /var/lib -czf ~/univpop.tar.gz univpop
+          sudo rm -rf /var/lib/univpop /opt/univpop /etc/nginx/sites-available/univpop /etc/nginx/sites-enabled/univpop
+          sudo userdel univpop
+          sudo tar -C /var/lib -xzf ~/univpop.tar.gz
+          cd ~
+          sudo bash univpop-site/deploy/install.sh $AT "Saclay" "MaPS (bât. 399)" | tee move.txt
+          grep -q "Existing data kept" move.txt
+          curl -s -H "Host: $AT" http://127.0.0.1/api/u/saclay/state | grep -q "MaPS"
+          curl -s -H "Host: $AT" -H "Authorization: Bearer $(sed 's/#owner=//' ~/owner.txt)" http://127.0.0.1/api/owner | grep -q '"admins": 1'
+      - name: One university leaves a shared server
+        run: |
+          sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --new-uni "Orsay" "Hall"
+          sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --export-uni orsay /var/lib/univpop/orsay.sqlite
+          sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --moved orsay https://orsay.univpop.example
+          sudo systemctl restart univpop
+          sleep 2
+          curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H "Host: $AT" http://127.0.0.1/orsay/calendrier | grep -q "^302 https://orsay.univpop.example/orsay/calendrier$"
+          curl -s -o /dev/null -w '%{http_code}' -H "Host: $AT" http://127.0.0.1/ | grep -q "^302"
+      - name: What the machine says, if anything failed
+        if: failure()
+        run: |
+          sudo systemctl status univpop nginx --no-pager || true
+          sudo journalctl -u univpop -n 40 --no-pager || true
+          sudo nginx -t || true

@@ -384,6 +384,8 @@ sudo -u univpop cp -r /var/lib/univpop/backups/pdf/. /var/lib/univpop/data.files
 ```bash
 sudo systemctl start univpop
 ```
+
+Tout redevient comme au moment de cette copie, liens des membres et lien propriétaire compris.
 </details>
 
 ## En cas de panne

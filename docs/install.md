@@ -383,6 +383,8 @@ sudo -u univpop cp -r /var/lib/univpop/backups/pdf/. /var/lib/univpop/data.files
 ```bash
 sudo systemctl start univpop
 ```
+
+Everything is again as it was when that copy was made, members' links and owner link included.
 </details>
 
 ## When it breaks
