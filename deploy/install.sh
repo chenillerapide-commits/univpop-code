@@ -53,14 +53,17 @@ if [ ! -f "$DB" ]; then
   if [ -f "$SRC/classes-jussieu.json" ]; then cp "$SRC/classes-jussieu.json" "$SEED"; else echo "[]" > "$SEED"; fi
   chmod 644 "$SEED"
   if [ "$#" -gt 0 ]; then
-    OUT="$(runuser -u univpop -- python3 "$APP/server.py" --db "$DB" --new-uni "$@")"
-    echo "$OUT" | grep "Université ajoutée" || { echo "$OUT"; exit 1; }
+    # a name the site refuses must leave nothing behind: the next try is a first install again
+    OUT="$(runuser -u univpop -- python3 "$APP/server.py" --db "$DB" --new-uni "$@")" || { rm -f "$DB" "$DB"-*; rm -f "$SEED"; exit 1; }
+    echo "$OUT" | grep "Université ajoutée" || { echo "$OUT"; rm -f "$DB" "$DB"-* "$SEED"; exit 1; }
   else
     OUT="$(runuser -u univpop -- python3 "$APP/server.py" --db "$DB" --import jussieu "$SEED")"
   fi
   rm -f "$SEED"
   echo "$OUT" | grep "cours ajoutés" || true
   OWNER="$(echo "$OUT" | grep -o '#owner=[A-Za-z0-9_-]*' | head -n 1 || true)"
+  # shown now too: if a later step stops this script, the link is not lost
+  [ -z "$OWNER" ] || echo "Your owner link (keep it secret): https://$DOMAIN/$OWNER"
 else
   echo "== Existing data kept: $DB"
   chown -R univpop: "$DATA"

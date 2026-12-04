@@ -35,6 +35,32 @@ Chaque université a son propre texte, sur son propre serveur.
 
 Le site ne change pas ses règles tout seul : il faut alors changer le code.
 
-1. Fais ta copie du dépôt sur GitHub (« Fork ») et installe ton serveur depuis elle.
+1. Fais ta copie du dépôt sur GitHub (« Fork »). Sur le serveur : `git -C ~/univpop-site remote set-url origin https://github.com/TON-COMPTE/univpop-site`
 2. Change le code, publie-le sur ta copie (la licence le demande), puis lance `deploy/update.sh`.
 3. Pour recevoir les nouveautés d'Univpop, fusionne-les dans ta copie.
+
+<details>
+<summary>🤖 Faire le changement avec une IA</summary>
+
+Copie tout ce bloc dans une conversation avec une IA (Claude, ChatGPT, Le Chat…). **N'y colle jamais un mot de passe ni le lien propriétaire.**
+
+```text
+L'assemblée de mon université populaire a voté un changement de sa constitution, et le site Univpop que j'héberge doit changer son comportement pour le suivre. Je ne sais pas programmer.
+
+Le décor :
+- Le code est public : https://github.com/chenillerapide-commits/univpop-site. Lis docs/reference.md (tout le fonctionnement), puis server.py (toutes les règles), index.html et calendrier.html (les deux pages).
+- Python 3, bibliothèque standard seulement, une base SQLite. Les tests : python3 -m unittest
+- Licence AGPL 3.0 : je dois publier ma version modifiée, et garder le fichier NOTICE et le crédit de l'auteur.
+- J'ai ma copie du dépôt sur GitHub (« fork ») et mon serveur s'installe depuis elle avec deploy/update.sh.
+
+Le but : le site applique la nouvelle règle, les tests passent (avec un test nouveau pour cette règle), le changement est publié sur ma copie GitHub et installé sur mon serveur.
+
+Comment m'aider :
+- Commence par me demander le texte voté, mot pour mot, et l'adresse de ma copie GitHub.
+- Dis-moi d'abord, en mots simples, ce que tu comptes changer et ce que ça change pour les gens. Attends mon accord.
+- Change le moins possible. Ne touche à aucune autre règle.
+- Guide-moi une étape à la fois, avec exactement quoi cliquer ou taper, et attends ce que je vois.
+- Ne me demande jamais un mot de passe ni un lien qui contient « #owner= », « #admin= », « #com= » ou « #const= ».
+- Avant d'installer sur le serveur, fais-moi faire une sauvegarde.
+```
+</details>
