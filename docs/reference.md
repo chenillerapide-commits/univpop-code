@@ -533,10 +533,14 @@ of today alone; the chart has the other days.
 ## Another université populaire
 
 A blue line above the header of a wall and of the list of universities, « Univpop est devenu open source ! »,
-leads to the public repository, where the guide is. `/?nouvelle` (linked from `docs/rejoindre.md`) is a form: the name of the university, its places, a way to be
+leads to the public repository, where the guide is. `/?nouvelle` (linked from `docs/rejoindre.md`) is a form: the name of the university, its places, the address it wants
+(`saclay`), the IP address of its server when it runs one (IPv4, reachable from the internet), a way to be
 reached, a message. Nothing is created. The request is kept for the owner only, who reads it on the
 owner link (« Demandes »), answers by their own means, and erases it, contact included. The server
-sends no mail: the owner sees a request when opening the owner link. Requests are held back like
+sends no mail: the owner sees a request when opening the owner link. Each request comes with what the owner needs,
+ready to copy: with a server of its own, the DNS line (« Nom », « IP »), the answer to send (« Réponse ») and « Lister », which
+adds it to the universities that live elsewhere (`POST /api/owner/links` with `{"name", "url"}`, or `{"name", "op": "remove"}`:
+« Retirer », under « Ailleurs »); without one, the command that opens its pages here (« Commande ») and the answer. Requests are held back like
 proposals, and no more than a hundred wait at once (`ASKS_MAX`).
 
 A university is opened by who keeps the server, with an update, never from the site: on the server,

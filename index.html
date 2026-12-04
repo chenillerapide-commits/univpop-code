@@ -372,6 +372,8 @@ mark{background:var(--red);color:var(--on-red)}
 .arow a{color:var(--red);font:700 13px var(--text)}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-top:1px solid var(--faint);align-items:center}
 .pr:first-child{border-top:0}
+.pr .dec.col{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pr .dns{font-variant-numeric:tabular-nums;margin-top:4px}
 .pr .b{min-width:0;display:flex;flex-direction:column;gap:1px}
 .pr .k{font:700 11px/1.4 var(--text);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
 .pr .k b{color:var(--ink)}
@@ -1274,13 +1276,29 @@ async function submitItem(f){
 }
 
 /* ---------- owner screen: the private link that starts each university ---------- */
+// A request, as the owner reads it. With a server of its own (ip): the DNS line to write, each part to copy, the answer to
+// send, and a button that lists it. Without one: the command that opens its pages here, and the answer.
+const BASE=location.hostname.replace(/^www\./,'');
+const cp=(label,t)=>`<button class="btn out sm" data-a="cp" data-t="${esc(t)}">${label}</button>`;
+function askRow(a){
+  const own=!!a.ip,slug=a.sub||'',at=own?`${slug}.${BASE}`:'';
+  const places=(a.places||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).map(x=>` "${x.replace(/["\\$`]/g,'')}"`).join('');
+  const cmd=`sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --new-uni "${a.name.replace(/["\\$`]/g,'')}"${places}`;
+  const reply=own?`C'est fait : ${at} pointe vers ton serveur. Tu peux suivre le guide : ${SRC}/blob/main/docs/guide.md`
+                 :`C'est fait : les pages de ${a.name} sont ouvertes sur ${BASE}. Envoie-moi les noms des premiers membres.`;
+  return `<div class="pr"><span class="b"><span class="k"><b>${esc(a.name)}</b> · ${stamp(a.ts)}</span>
+      ${[a.contact,a.places,a.note].filter(Boolean).map(x=>`<span class="tx">${esc(x)}</span>`).join('')}
+      ${own?`<span class="tx dns"><b>${esc(slug)}</b> · A · <b>${esc(a.ip)}</b></span>`:''}</span>
+      <span class="dec col">${own?cp('Nom',slug)+cp('IP',a.ip):cp('Commande',cmd)}${cp('Réponse',reply)}
+      ${own?`<button class="btn sm" data-a="list" data-name="${esc(a.name)}" data-url="https://${esc(at)}">Lister</button>`:''}
+      <button class="btn dg sm" data-a="askdel" data-id="${a.id}">Effacer</button></span></div>`;
+}
 async function ownerView(){
   let s;try{s=await api('GET','/owner',null,OWNER)}catch(e){$('#app').innerHTML=`<main class="plain"><p class="none">${esc(e.message)}</p></main>`;return}
   $('#app').innerHTML=`<header class="top">${mast('<span class="month"><span>Clé</span></span>','Propriétaire')}</header>
     <main id="main" class="narrow">${state.link?linkBox(state.link):''}
-    ${s.asks.length?`<h2 class="sec">Demandes<small>${s.asks.length}</small></h2>${s.asks.map(a=>`<div class="pr"><span class="b"><span class="k"><b>${esc(a.name)}</b> · ${stamp(a.ts)}</span>
-      ${[a.contact,a.places,a.note].filter(Boolean).map(x=>`<span class="tx">${esc(x)}</span>`).join('')}</span>
-      <span class="dec"><button class="btn dg sm" data-a="askdel" data-id="${a.id}">Effacer</button></span></div>`).join('')}`:''}
+    ${s.asks.length?`<h2 class="sec">Demandes<small>${s.asks.length}</small></h2>${s.asks.map(askRow).join('')}`:''}
+    ${s.links.length?`<h2 class="sec">Ailleurs<small>${s.links.length}</small></h2>${s.links.map(l=>`<div class="arow"><b>${esc(l.name)}</b><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace('https://',''))}</a><button class="btn dg sm" data-a="unlist" data-name="${esc(l.name)}">Retirer</button></div>`).join('')}`:''}
     ${s.retours.length?`<h2 class="sec">Retours<small>${s.retours.filter(r=>!r.done).length||''}</small></h2>${s.retours.map(r=>`<div class="pr"><span class="b"><span class="k"><b>${esc(r.by)}</b> · ${esc(r.role)} · ${esc(r.uni)} · ${stamp(r.ts)}</span><span class="tx"${r.done?' style="text-decoration:line-through;color:var(--mute)"':''}>${esc(r.text)}</span></span>
       <span class="dec"><button class="btn ${r.done?'out ':''}sm" data-a="retdone" data-id="${r.id}" data-on="${r.done?1:0}">Fait</button><button class="btn dg sm" data-a="retdel" data-id="${r.id}">Effacer</button></span></div>`).join('')}`:''}
     ${s.unis.map(u=>`<h2 class="sec">${esc(u.name)}<small>${u.admins} admin${u.admins>1?'s':''} · ${u.coms} com${u.coms>1?'s':''} · ${u.consts} constituant·e${u.consts>1?'s':''}</small></h2>
@@ -1294,6 +1312,8 @@ function askView(done){                              // /?nouvelle: another univ
     <main id="main" class="narrow">${done?'<p class="none">Demande envoyée</p>':`<form class="form" id="ask" novalidate>
       <label class="f"><span>Université</span><input id="k-name" name="name" maxlength="60" autocomplete="off"></label>
       <label class="f"><span>Lieux</span><input id="k-places" name="places" maxlength="300" autocomplete="off" placeholder="Atrium, Amphi"></label>
+      <label class="f"><span>Adresse voulue</span><input id="k-sub" name="sub" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="saclay"></label>
+      <label class="f"><span>IP de votre serveur, si vous en avez un</span><input id="k-ip" name="ip" maxlength="45" autocomplete="off" inputmode="decimal" placeholder="203.0.113.7"></label>
       <label class="f"><span>Comment vous contacter (privé)</span><input id="k-contact" name="contact" maxlength="90" autocomplete="off" autocapitalize="off"></label>
       <label class="f"><span>Message</span><textarea id="k-note" name="note" rows="4" maxlength="600"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1304,7 +1324,7 @@ async function askSubmit(f){
   f.querySelectorAll('.bad').forEach(l=>l.classList.remove('bad'));
   if(bad.length){bad.forEach(k=>f.elements[k].closest('label').classList.add('bad'));return shake($('.btn',f))}
   try{
-    await api('POST','/asks',{name:v.name.trim(),places:v.places.trim(),contact:v.contact.trim(),note:v.note.trim(),website:v.website||''},'');
+    await api('POST','/asks',{name:v.name.trim(),places:v.places.trim(),contact:v.contact.trim(),note:v.note.trim(),sub:v.sub.trim(),ip:v.ip.trim(),website:v.website||''},'');
     askView(true);scrollTo(0,0);
   }catch(e){note(e.message)}
 }
@@ -1405,6 +1425,9 @@ const A={
   arevoke:(d,el)=>{if(arm(el,'Révoquer'))act(`/u/${UNI}/assembly`,{target:+d.id})},
   retdone:async d=>{try{await api('POST',`/owner/retours/${+d.id}`,{op:d.on==='1'?'undo':'done'},OWNER);await ownerView()}catch(e){note(e.message)}},
   retdel:async(d,el)=>{if(!arm(el,'Effacer'))return;try{await api('POST',`/owner/retours/${+d.id}`,{op:'erase'},OWNER);await ownerView()}catch(e){note(e.message)}},
+  cp:(d,el)=>copy(d.t,el),
+  list:async(d,el)=>{try{await api('POST','/owner/links',{name:d.name,url:d.url},OWNER);await ownerView()}catch(e){note(e.message)}},
+  unlist:async(d,el)=>{if(!arm(el,'Retirer'))return;try{await api('POST','/owner/links',{name:d.name,op:'remove'},OWNER);await ownerView()}catch(e){note(e.message)}},
   askdel:async(d,el)=>{if(!arm(el,'Effacer'))return;try{await api('POST',`/owner/asks/${+d.id}`,{},OWNER);await ownerView()}catch(e){note(e.message)}},
   applied:async(d,el)=>{if(!arm(el,'Appliquer'))return;try{await api('POST',`/owner/assembly/${+d.id}`,{applied:true},OWNER);await ownerView()}catch(e){note(e.message)}},
   revoke:(d,el)=>{if(arm(el,'Révoquer'))act(`/u/${UNI}/motions`,{kind:'revoke',target:+d.id})},

@@ -1643,6 +1643,26 @@ class NewUniversity(Base):
         self.assertEqual(self.ask(places="", note="")[0], 200)
         self.assertEqual(len(self.asks()), 1)
 
+    def test_its_own_server_and_the_address_it_wants(self):
+        self.assertEqual(self.ask(ip="203.0.113.7")[0], 400)  # an address kept for examples: not of the internet
+        for bad in ("10.0.0.1", "127.0.0.1", "8.8.8", "serveur.exemple.fr", "2001:db8::1", "8.8.8.8; rm -rf /"):
+            self.assertEqual(self.ask(ip=bad)[0], 400, bad)
+        self.assertEqual(self.ask(ip=" 8.8.8.8 ", sub="Paris Nanterre!")[0], 200)
+        self.assertEqual(self.ask(contact="autre", ip="1.1.1.1")[0], 200)  # no name asked for: the university's own
+        self.assertEqual(self.ask(contact="sans serveur", sub="")[0], 200)
+        self.assertEqual([(a["sub"], a["ip"]) for a in self.asks()],
+                         [("paris-nanterre", "8.8.8.8"), ("nanterre", "1.1.1.1"), ("", "")])
+
+    def test_the_owner_lists_a_server_and_takes_it_off(self):
+        link = {"name": "Nanterre", "url": "https://nanterre.univpop.fr"}
+        self.assertEqual(self.call("POST", "/api/owner/links", link, self.first_admin())[0], 403)
+        self.assertEqual(self.call("POST", "/api/owner/links", dict(link, url="http://x.fr"), self.owner)[0], 400)
+        self.assertEqual(self.call("POST", "/api/owner/links", link, self.owner)[0], 200)
+        self.assertEqual(self.call("GET", "/api/owner", token=self.owner)[1]["links"], [link])
+        self.assertIn(dict(link, id=""), self.call("GET", "/api/unis")[1])
+        self.assertEqual(self.call("POST", "/api/owner/links", {"name": "Nanterre", "op": "remove"}, self.owner)[0], 200)
+        self.assertEqual(self.call("GET", "/api/owner", token=self.owner)[1]["links"], [])
+
     def test_twice_is_once(self):
         self.ask()
         self.ask(note="Encore nous")

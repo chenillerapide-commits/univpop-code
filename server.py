@@ -25,6 +25,7 @@ assembly named, and applies what the assemblies voted.
 import argparse
 import datetime
 import hashlib
+import ipaddress
 import html
 import json
 import os
@@ -171,8 +172,10 @@ CREATE TABLE IF NOT EXISTS retours(id INTEGER PRIMARY KEY AUTOINCREMENT, uni TEX
 CREATE TABLE IF NOT EXISTS ideas(id INTEGER PRIMARY KEY AUTOINCREMENT, uni TEXT NOT NULL, ts INTEGER NOT NULL,
   text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'p', votes INTEGER NOT NULL DEFAULT 0);
 -- asks: another université populaire asks for its own pages (/?nouvelle). Read by the owner only, who erases them.
+-- asks.ip: the address of the server it runs itself, when it has one; sub: the name it wants in front of the site's (saclay.univpop.fr)
 CREATE TABLE IF NOT EXISTS asks(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, name TEXT NOT NULL,
-  places TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL, note TEXT NOT NULL DEFAULT '');
+  places TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+  sub TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '');
 """
 RETOURS_MAX = 200  # retours of one university waiting for the owner
 ASKS_MAX = 100  # requests waiting for the owner: no more are taken beyond
@@ -595,6 +598,9 @@ class App:
             if "contact" not in cols:  # the one address the pages showed until then was Jussieu's
                 c.execute("ALTER TABLE unis ADD COLUMN contact TEXT NOT NULL DEFAULT ''")
                 c.execute("UPDATE unis SET contact='communedejussieu@gmail.com' WHERE id='jussieu'")
+            if "ip" not in [r["name"] for r in c.execute("PRAGMA table_info(asks)")]:
+                c.execute("ALTER TABLE asks ADD COLUMN sub TEXT NOT NULL DEFAULT ''")
+                c.execute("ALTER TABLE asks ADD COLUMN ip TEXT NOT NULL DEFAULT ''")
             if "orig" not in [r["name"] for r in c.execute("PRAGMA table_info(proposals)")]:
                 c.execute("ALTER TABLE proposals ADD COLUMN orig TEXT")
             cols = [r["name"] for r in c.execute("PRAGMA table_info(admins)")]
@@ -907,13 +913,23 @@ class App:
             raise Err(400, "Il manque le nom de l’université")
         if not d["contact"]:
             raise Err(400, "Il manque un contact")
+        ip = text(body.get("ip", ""), 45, "ip")
+        if ip:  # its own server: an address of the internet, written as four numbers
+            try:
+                a = ipaddress.IPv4Address(ip)
+            except ValueError:
+                raise Err(400, "Adresse IP invalide : quatre nombres, comme 203.0.113.7")
+            if not a.is_global:
+                raise Err(400, "Cette adresse IP n’est pas joignable depuis internet")
+            ip = str(a)
+        sub = slugify(text(body.get("sub", ""), 60, "adresse")) or (slugify(d["name"]) if ip else "")
         if c.execute("SELECT 1 FROM asks WHERE name=? AND contact=?", (d["name"], d["contact"])).fetchone():
             return {"ok": True}  # sent twice: once is enough
         self.throttle(ip)
         if c.execute("SELECT COUNT(*) FROM asks").fetchone()[0] >= ASKS_MAX:
             raise Err(429, "Trop de demandes en attente, réessayez plus tard")
-        c.execute("INSERT INTO asks(ts,name,places,contact,note) VALUES(?,?,?,?,?)",
-                  (now(), d["name"], d["places"], d["contact"], d["note"]))
+        c.execute("INSERT INTO asks(ts,name,places,contact,note,sub,ip) VALUES(?,?,?,?,?,?,?)",
+                  (now(), d["name"], d["places"], d["contact"], d["note"], sub, ip))
         return {"ok": True}
 
     def retour(self, c, uni, body, token):
@@ -940,6 +956,12 @@ class App:
         if not (c.execute("DELETE FROM retours WHERE id=?", (rid,)) if op == "erase" else c.execute(
                 "UPDATE retours SET done=? WHERE id=?", (now() if op == "done" else None, rid))).rowcount:
             raise Err(404, "Cette ligne n’existe plus")
+        return {"ok": True}
+
+    def owner_link(self, c, body, token):
+        """The owner lists a university that lives on another server, or takes it off the list."""
+        self.need_owner(c, token)
+        self.link(c, body.get("name", ""), None if body.get("op") == "remove" else body.get("url", ""))
         return {"ok": True}
 
     def owner_ask(self, c, aid, token):
@@ -2096,7 +2118,10 @@ class App:
                         "acts": [{"id": m["id"], "text": m["text"], "by": m["author"], "article": m["article"],
                                   "about": m["about"]} for m in c.execute(
                             "SELECT * FROM acts WHERE uni=? AND kind='text' AND status='passed' ORDER BY id", (r["id"],))]})
-        return {"unis": out, "asks": [dict(r) for r in c.execute("SELECT * FROM asks ORDER BY id")],
+        moved = self.stored(c, "moved")
+        return {"unis": [u for u in out if u["id"] not in moved],
+                "links": [{"name": k, "url": v} for k, v in sorted(self.stored(c, "links").items())],
+                "asks": [dict(r) for r in c.execute("SELECT * FROM asks ORDER BY id")],
                 "retours": [dict(r) for r in c.execute(
                     "SELECT r.id, r.uni, r.ts, r.text, r.done, COALESCE(a.label,'') AS by, COALESCE(a.role,'') AS role "
                     "FROM retours r LEFT JOIN admins a ON a.id=r.author ORDER BY r.id")]}
@@ -2155,6 +2180,7 @@ ROUTES = [
     ("POST", r"/api/asks", lambda app, c, r: app.ask(c, r.body, r.ip)),
     ("POST", rf"/api/u/({SLUG})/retours", lambda app, c, r: app.retour(c, r.arg[0], r.body, r.token)),
     ("POST", r"/api/owner/retours/(\d{1,9})", lambda app, c, r: app.owner_retour(c, int(r.arg[0]), r.body, r.token)),
+    ("POST", r"/api/owner/links", lambda app, c, r: app.owner_link(c, r.body, r.token)),
     ("POST", r"/api/owner/asks/(\d{1,9})", lambda app, c, r: app.owner_ask(c, int(r.arg[0]), r.token)),
     ("GET", r"/api/qr", lambda app, c, r: qr_rows(r.query)),
     # the calendar
