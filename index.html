@@ -751,7 +751,7 @@ const ctBox=()=>{                                   // where to write to this un
   const h=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)?'mailto:'+c:/^(https?:\/\/)?[\w-]+(\.[\w-]+)+\/\S*$/.test(c)?(/^https?:/.test(c)?c:'https://'+c):'';
   return h?`<a class="ct" href="${esc(h)}"${h[0]==='m'?'':' target="_blank" rel="noopener"'}><span>Nous contacter</span><b>${esc(c)}</b></a>`:`<p class="ct"><span>Nous contacter</span><b>${esc(c)}</b></p>`;
 };
-const SRC='https://github.com/chenillerapide-commits/univpop-site';   // the code of the site, public (AGPL-3.0)
+const SRC='https://github.com/chenillerapide-commits/univpop-code';   // the code of the site, public (AGPL-3.0)
 const SK='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
 const grow=()=>`<a class="grow" href="/?nouvelle"><span>Étendre Univpop à votre université populaire</span>${ic('out')}</a>`;   // another université populaire asks for its own pages
 const step=N=>N>3&&!SM?60:30;                            // how many blocks at a time: a few screens

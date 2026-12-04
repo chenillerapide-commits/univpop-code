@@ -6,6 +6,6 @@ type: software
 authors:
   - name: "Stanislas Havryloe Semenyuk"
 license: AGPL-3.0-only
-repository-code: "https://github.com/chenillerapide-commits/univpop-site"
+repository-code: "https://github.com/chenillerapide-commits/univpop-code"
 url: "https://univpop.fr"
 date-released: "2026-11-26"

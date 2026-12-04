@@ -9,11 +9,11 @@
 |---|---|
 | Système | Ubuntu 24.04, 1 cœur, 1 Go |
 | DNS | `A` → IP du serveur |
-| Code | `git clone https://github.com/chenillerapide-commits/univpop-site` |
-| Installer | `sudo bash univpop-site/deploy/install.sh ADRESSE "Nom" "Lieu" "Lieu"` |
+| Code | `git clone https://github.com/chenillerapide-commits/univpop-code` |
+| Installer | `sudo bash univpop-code/deploy/install.sh ADRESSE "Nom" "Lieu" "Lieu"` |
 | HTTPS | `sudo certbot --nginx --redirect -d ADRESSE` |
 | Lien propriétaire | fin de l'installation, une seule fois |
-| Mettre à jour | `sudo bash ~/univpop-site/deploy/update.sh` |
+| Mettre à jour | `sudo bash ~/univpop-code/deploy/update.sh` |
 | Nouveau lien propriétaire | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --reset-owner --init` |
 | Lister une autre université | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --link "Nom" https://…` |
 | La retirer | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --unlink "Nom"` |
@@ -49,9 +49,9 @@ Copie tout ce bloc dans une conversation avec une IA (Claude, ChatGPT, Le Chat�
 Je veux louer un serveur pour y installer Univpop, le site d'une université populaire. Je n'ai jamais loué de serveur.
 
 Le décor :
-- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
-- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
+- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-code
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-code/blob/main/docs/guide.md
+- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-code/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
 Le but : j'ai loué le plus petit VPS sous Ubuntu 24.04 (1 cœur, 1 ou 2 Go de mémoire, quelques euros par mois), et j'ai noté son adresse IP, son nom d'utilisateur et son mot de passe ou sa clé. Quand c'est fait, dis-moi de reprendre le guide à l'étape 1.
@@ -94,9 +94,9 @@ Copie tout ce bloc dans une conversation avec une IA (Claude, ChatGPT, Le Chat�
 J'ai un nom de domaine et un serveur. Je dois faire pointer le nom vers le serveur avec une entrée DNS de type A, et je ne trouve pas comment.
 
 Le décor :
-- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
-- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
+- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-code
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-code/blob/main/docs/guide.md
+- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-code/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
 Le but : la commande « ping -c 1 MON.ADRESSE » affiche l'adresse IP de mon serveur. Quand c'est fait, dis-moi de reprendre le guide à l'étape 1.
@@ -158,9 +158,9 @@ Copie tout ce bloc dans une conversation avec une IA (Claude, ChatGPT, Le Chat�
 Je dois me connecter à mon serveur avec la commande ssh, et ça ne marche pas.
 
 Le décor :
-- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
-- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
+- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-code
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-code/blob/main/docs/guide.md
+- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-code/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
 Le but : je vois l'invite du serveur (une ligne qui finit par $ ou #). Quand c'est fait, dis-moi de reprendre le guide à l'étape 2.
@@ -183,13 +183,13 @@ sudo apt update && sudo apt install -y git
 ```
 
 ```bash
-git clone https://github.com/chenillerapide-commits/univpop-site
+git clone https://github.com/chenillerapide-commits/univpop-code
 ```
 
 Ton adresse, le nom de ton université, puis tes lieux, chacun entre guillemets :
 
 ```bash
-sudo bash univpop-site/deploy/install.sh saclay.univpop.fr "Saclay" "MaPS (bât. 399)" "Pelouse"
+sudo bash univpop-code/deploy/install.sh saclay.univpop.fr "Saclay" "MaPS (bât. 399)" "Pelouse"
 ```
 
 **Tu dois voir**, à la fin :
@@ -219,7 +219,7 @@ apt update && apt install -y sudo
 </details>
 
 <details>
-<summary>« destination path 'univpop-site' already exists »</summary>
+<summary>« destination path 'univpop-code' already exists »</summary>
 
 Le code est déjà là. Passe à la commande suivante.
 </details>
@@ -255,9 +255,9 @@ Copie tout ce bloc dans une conversation avec une IA (Claude, ChatGPT, Le Chat�
 Je suis connecté·e à mon serveur et la commande d'installation d'Univpop s'arrête sur une erreur.
 
 Le décor :
-- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
-- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
+- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-code
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-code/blob/main/docs/guide.md
+- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-code/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
 Le but : la commande d'installation se termine par « The site answers on http://… » et affiche le lien propriétaire. Elle peut être relancée autant de fois qu'il faut : elle ne touche jamais à des données existantes. Quand c'est fait, dis-moi de reprendre le guide à l'étape 3.
@@ -305,9 +305,9 @@ Copie tout ce bloc dans une conversation avec une IA (Claude, ChatGPT, Le Chat�
 Univpop est installé sur mon serveur et répond en http, mais la commande « sudo certbot --nginx --redirect -d MON.ADRESSE » échoue.
 
 Le décor :
-- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
-- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
+- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-code
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-code/blob/main/docs/guide.md
+- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-code/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
 Le but : https://MON.ADRESSE ouvre le site dans mon navigateur, sans avertissement. Quand c'est fait, dis-moi de reprendre le guide à l'étape 4.
@@ -358,7 +358,7 @@ Le site tourne tout seul, redémarre tout seul et se sauvegarde tout seul.
 Connecte-toi (étape 1), puis :
 
 ```bash
-sudo bash ~/univpop-site/deploy/update.sh
+sudo bash ~/univpop-code/deploy/update.sh
 ```
 
 **Tu dois voir** `Updated: https://saclay.univpop.fr/`. Les données ne sont pas touchées.
@@ -457,9 +457,9 @@ Copie tout ce bloc dans une conversation avec une IA (Claude, ChatGPT, Le Chat�
 Mon site Univpop marchait et ne marche plus.
 
 Le décor :
-- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
-- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
+- Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-code
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-code/blob/main/docs/guide.md
+- Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-code/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
 Le but : le site s'ouvre de nouveau en https, sans rien perdre des données. Ne me fais jamais effacer /var/lib/univpop. Avant toute réparation, fais-moi faire une copie : sudo cp -a /var/lib/univpop /var/lib/univpop-copie. Si rien ne suffit, guide-moi pour revenir à une sauvegarde, comme l'explique le guide.
@@ -489,7 +489,7 @@ Pas besoin du serveur : un·e admin les change depuis le calendrier du site.
 Fais pointer la nouvelle adresse vers le serveur, puis relance l'installation et HTTPS avec elle :
 
 ```bash
-sudo bash ~/univpop-site/deploy/install.sh nouvelle.adresse
+sudo bash ~/univpop-code/deploy/install.sh nouvelle.adresse
 ```
 
 ```bash

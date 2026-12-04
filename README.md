@@ -15,11 +15,11 @@ One Python file, two pages, one SQLite file. No dependency, no account, no track
 On an Ubuntu server whose address already points to it:
 
 ```bash
-git clone https://github.com/chenillerapide-commits/univpop-site
+git clone https://github.com/chenillerapide-commits/univpop-code
 ```
 
 ```bash
-sudo bash univpop-site/deploy/install.sh your.address "Name of your university" "A place" "Another place"
+sudo bash univpop-code/deploy/install.sh your.address "Name of your university" "A place" "Another place"
 ```
 
 ```bash
@@ -29,7 +29,7 @@ sudo certbot --nginx --redirect -d your.address
 - **Step by step, from nothing: [docs/guide.en.md](docs/guide.en.md)**
 - Who does what, and how the rules change: [docs/how-it-works.md](docs/how-it-works.md)
 - An address in univpop.fr: [docs/join.md](docs/join.md)
-- Update: `sudo bash ~/univpop-site/deploy/update.sh`
+- Update: `sudo bash ~/univpop-code/deploy/update.sh`
 
 ## Try it on your computer
 

@@ -14,11 +14,11 @@ Un fichier Python, deux pages, un fichier SQLite. Aucune dépendance, aucun comp
 Sur un serveur Ubuntu vers lequel ton adresse pointe déjà :
 
 ```bash
-git clone https://github.com/chenillerapide-commits/univpop-site
+git clone https://github.com/chenillerapide-commits/univpop-code
 ```
 
 ```bash
-sudo bash univpop-site/deploy/install.sh ton.adresse "Nom de ton université" "Un lieu" "Un autre lieu"
+sudo bash univpop-code/deploy/install.sh ton.adresse "Nom de ton université" "Un lieu" "Un autre lieu"
 ```
 
 ```bash
@@ -28,7 +28,7 @@ sudo certbot --nginx --redirect -d ton.adresse
 - **Pas à pas, en partant de zéro : [docs/guide.md](docs/guide.md)**
 - Qui fait quoi, et comment les règles changent : [docs/fonctionnement.md](docs/fonctionnement.md)
 - Une adresse en univpop.fr : [docs/rejoindre.md](docs/rejoindre.md)
-- Mettre à jour : `sudo bash ~/univpop-site/deploy/update.sh`
+- Mettre à jour : `sudo bash ~/univpop-code/deploy/update.sh`
 
 ## Essayer sur ton ordinateur
 

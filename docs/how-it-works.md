@@ -61,7 +61,7 @@ Each university has its own text, on its own server.
 
 The site does not change its rules by itself: the code must then be changed.
 
-1. Make your copy of the repository on GitHub ("Fork"). On the server: `git -C ~/univpop-site remote set-url origin https://github.com/YOUR-ACCOUNT/univpop-site`
+1. Make your copy of the repository on GitHub ("Fork"). On the server: `git -C ~/univpop-code remote set-url origin https://github.com/YOUR-ACCOUNT/univpop-code`
 2. Change the code, publish it on your copy (the licence requires it), then run `deploy/update.sh`.
 3. To receive what is new in Univpop, merge it into your copy.
 
@@ -74,7 +74,7 @@ Copy this whole block into a conversation with an AI (Claude, ChatGPT, Le Chat‚Ä
 The assembly of my universit√© populaire voted a change to its constitution, and the Univpop site I host must change how it behaves to follow it. I cannot program.
 
 The setting:
-- The code is public: https://github.com/chenillerapide-commits/univpop-site. Read docs/reference.md (how everything works), then server.py (all the rules), index.html and calendrier.html (the two pages).
+- The code is public: https://github.com/chenillerapide-commits/univpop-code. Read docs/reference.md (how everything works), then server.py (all the rules), index.html and calendrier.html (the two pages).
 - Python 3, standard library only, one SQLite database. The tests: python3 -m unittest
 - AGPL 3.0 licence: I must publish my changed version, and keep the NOTICE file and the author's credit.
 - I have my copy of the repository on GitHub (a "fork") and my server installs from it with deploy/update.sh.

@@ -15,7 +15,7 @@ jobs:
       - name: Tests
         run: python3 -W error -m unittest
       - name: The code as the guide fetches it
-        run: git clone "$GITHUB_WORKSPACE" ~/univpop-site
+        run: git clone "$GITHUB_WORKSPACE" ~/univpop-code
       - name: A machine with nothing on it
         run: |
           sudo systemctl disable --now apache2 nginx 2>/dev/null || true
@@ -25,12 +25,12 @@ jobs:
       - name: A refused name leaves nothing behind
         run: |
           cd ~
-          if sudo bash univpop-site/deploy/install.sh $AT "api" "Lieu"; then echo "a refused name was accepted"; exit 1; fi
+          if sudo bash univpop-code/deploy/install.sh $AT "api" "Lieu"; then echo "a refused name was accepted"; exit 1; fi
           sudo test ! -e /var/lib/univpop/data.sqlite
       - name: First install (step 2 of the guide)
         run: |
           cd ~
-          sudo bash univpop-site/deploy/install.sh $AT "Saclay" "MaPS (bât. 399)" "Pelouse" | tee out.txt
+          sudo bash univpop-code/deploy/install.sh $AT "Saclay" "MaPS (bât. 399)" "Pelouse" | tee out.txt
           grep -q "Université ajoutée : /saclay" out.txt
           grep -q "The site answers on http://$AT/" out.txt
           grep -q "certbot --nginx --redirect -d $AT" out.txt
@@ -56,7 +56,7 @@ jobs:
             -d '{"label":"Camille","role":"admin"}' http://127.0.0.1/api/owner/unis/saclay/name | grep -q '"token"'
       - name: Update (deploy/update.sh)
         run: |
-          sudo bash ~/univpop-site/deploy/update.sh | tee up.txt
+          sudo bash ~/univpop-code/deploy/update.sh | tee up.txt
           grep -q "Existing data kept" up.txt
           grep -q "The site answers on http://$AT/" up.txt
           ! grep -q '#owner=' up.txt
@@ -102,7 +102,7 @@ jobs:
           sudo userdel univpop
           sudo tar -C /var/lib -xzf ~/univpop.tar.gz
           cd ~
-          sudo bash univpop-site/deploy/install.sh $AT "Saclay" "MaPS (bât. 399)" | tee move.txt
+          sudo bash univpop-code/deploy/install.sh $AT "Saclay" "MaPS (bât. 399)" | tee move.txt
           grep -q "Existing data kept" move.txt
           curl -s -H "Host: $AT" http://127.0.0.1/api/u/saclay/state | grep -q "MaPS"
           curl -s -H "Host: $AT" -H "Authorization: Bearer $(sed 's/#owner=//' ~/owner.txt)" http://127.0.0.1/api/owner | grep -q '"admins": 1'
