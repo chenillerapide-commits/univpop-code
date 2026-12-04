@@ -1,6 +1,6 @@
 # Univpop: reference
 
-Everything the site does and how, for whoever reads or changes the code. To install it, see [install.md](install.md).
+Everything the site does and how, for whoever reads or changes the code. To install it, see [guide.en.md](guide.en.md).
 
 The site of the universités populaires. Each university has its own page (`univpop.fr/jussieu`), with four tabs:
 

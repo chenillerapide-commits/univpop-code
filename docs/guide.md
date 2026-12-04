@@ -1,6 +1,6 @@
-# Installer Univpop
+# Guide : installer Univpop
 
-*English: [install.md](install.md)*
+*English: [guide.en.md](guide.en.md)*
 
 Une heure, quelques euros par mois. Aucune connaissance demandée : copie chaque commande, appuie sur Entrée,
 attends qu'elle finisse.
@@ -27,7 +27,7 @@ Je veux louer un serveur pour y installer Univpop, le site d'une université pop
 
 Le décor :
 - Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/installer.md
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
 - Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
@@ -72,7 +72,7 @@ J'ai un nom de domaine et un serveur. Je dois faire pointer le nom vers le serve
 
 Le décor :
 - Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/installer.md
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
 - Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
@@ -136,7 +136,7 @@ Je dois me connecter à mon serveur avec la commande ssh, et ça ne marche pas.
 
 Le décor :
 - Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/installer.md
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
 - Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
@@ -233,7 +233,7 @@ Je suis connecté·e à mon serveur et la commande d'installation d'Univpop s'ar
 
 Le décor :
 - Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/installer.md
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
 - Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
@@ -283,7 +283,7 @@ Univpop est installé sur mon serveur et répond en http, mais la commande « su
 
 Le décor :
 - Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/installer.md
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
 - Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
@@ -435,7 +435,7 @@ Mon site Univpop marchait et ne marche plus.
 
 Le décor :
 - Univpop est un logiciel libre : https://github.com/chenillerapide-commits/univpop-site
-- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/installer.md
+- Le guide que je suis : https://github.com/chenillerapide-commits/univpop-site/blob/main/docs/guide.md
 - Il s'installe sur un serveur Ubuntu 24.04 avec : sudo bash univpop-site/deploy/install.sh MON.ADRESSE "Nom" "Lieu"
 - Sur le serveur : le code est dans /opt/univpop, les données dans /var/lib/univpop/data.sqlite, le service s'appelle « univpop » (systemd), nginx est devant, HTTPS vient de certbot.
 
