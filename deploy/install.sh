@@ -2,11 +2,19 @@
 # Installs or updates the site (the wall and the calendar) on a Debian/Ubuntu server.
 #
 #   sudo bash deploy/install.sh univpop.example.org
+#   sudo bash deploy/install.sh saclay.univpop.fr "Saclay" "MaPS (bât. 399)" "Pelouse"
+#
+# After the address: the name of the university a new site starts with, then the places of its calendar.
+# They are read on the first install only. Without a name, a new site starts with the example, Jussieu.
+#
+# A database put at /var/lib/univpop/data.sqlite beforehand (a university that moves, see --export-uni) is kept
+# and gets a new owner link.
 #
 # Safe to run again after changing the files: it never touches an existing database.
 set -euo pipefail
 
-DOMAIN="${1:?Usage: sudo bash deploy/install.sh your.domain}"
+DOMAIN="${1:?Usage: sudo bash deploy/install.sh your.domain [\"Name\" \"Place\" ...]}"
+shift
 [ "$(id -u)" = 0 ] || { echo "Run this as root: sudo bash deploy/install.sh $DOMAIN"; exit 1; }
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 APP=/opt/univpop
@@ -33,7 +41,7 @@ echo "== Files"
 id univpop >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin univpop
 mkdir -p "$APP" "$DATA"
 rm -rf "$APP/fonts" "$APP/maj"
-cp -r "$SRC/server.py" "$SRC/index.html" "$SRC/calendrier.html" "$SRC/CONSTITUTION.md" "$SRC/fonts" "$SRC/maj" "$APP/"
+cp -r "$SRC/server.py" "$SRC/index.html" "$SRC/calendrier.html" "$SRC/CONSTITUTION.md" "$SRC/icon.png" "$SRC/fonts" "$SRC/maj" "$APP/"
 chmod -R a+rX "$APP"
 chown -R univpop: "$DATA"
 chmod 750 "$DATA"
@@ -44,12 +52,21 @@ if [ ! -f "$DB" ]; then
   SEED="$(mktemp)"
   if [ -f "$SRC/classes-jussieu.json" ]; then cp "$SRC/classes-jussieu.json" "$SEED"; else echo "[]" > "$SEED"; fi
   chmod 644 "$SEED"
-  OUT="$(runuser -u univpop -- python3 "$APP/server.py" --db "$DB" --import jussieu "$SEED")"
+  if [ "$#" -gt 0 ]; then
+    OUT="$(runuser -u univpop -- python3 "$APP/server.py" --db "$DB" --new-uni "$@")"
+    echo "$OUT" | grep "Université ajoutée" || { echo "$OUT"; exit 1; }
+  else
+    OUT="$(runuser -u univpop -- python3 "$APP/server.py" --db "$DB" --import jussieu "$SEED")"
+  fi
   rm -f "$SEED"
   echo "$OUT" | grep "cours ajoutés" || true
   OWNER="$(echo "$OUT" | grep -o '#owner=[A-Za-z0-9_-]*' | head -n 1 || true)"
 else
   echo "== Existing data kept: $DB"
+  chown -R univpop: "$DATA"
+  # a database brought from another server has no owner yet: this start gives it one
+  OUT="$(runuser -u univpop -- python3 "$APP/server.py" --db "$DB" --init)"
+  OWNER="$(echo "$OUT" | grep -o '#owner=[A-Za-z0-9_-]*' | head -n 1 || true)"
 fi
 
 echo "== Service"

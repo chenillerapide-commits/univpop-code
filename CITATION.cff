@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use or write about this software, please credit its author."
+title: "Univpop"
+abstract: "The site of the universités populaires: wall, calendar, working groups, constitution and assembly."
+type: software
+authors:
+  - name: "Stanislas Havryloe Semenyuk"
+license: AGPL-3.0-only
+repository-code: "https://github.com/chenillerapide-commits/univpop-site"
+url: "https://univpop.fr"
+date-released: "2026-11-26"

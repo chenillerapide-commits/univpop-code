@@ -1,0 +1,17 @@
+Univpop
+Copyright (C) 2026 Stanislas Havryloe Semenyuk
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero
+General Public License, version 3, as published by the Free Software Foundation (see the file LICENSE).
+It is distributed without any warranty.
+
+Additional term under section 7(b) of that licence
+--------------------------------------------------
+
+Every copy of this program and every work based on it must keep, unchanged:
+
+  1. this NOTICE file;
+  2. the section "Author" of README.md and "Auteur" of README.fr.md, naming Stanislas Havryloe Semenyuk as the author of Univpop;
+  3. the file CITATION.cff.
+
+A changed version may add the names of those who changed it. It may not remove or replace the author's.

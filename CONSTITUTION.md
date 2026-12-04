@@ -21,7 +21,7 @@ Les coms tiennent le mur médiatique de leur université. Chacun·e peut, seul·
 
 Les constituant·es forment l'assemblée constituante. Elle seule révise la présente constitution. Chaque vote porte sur un unique article, à modifier ou à ajouter, et requiert les trois quarts des constituant·es.
 
-L'assemblée compte douze constituant·es au plus. Elle propose ses nouveaux membres à la majorité ; iels sont élu·es avec l'accord des admins et des coms, chaque corps votant à la majorité. Toute personne proposée occupe un siège jusqu'à l'issue de son vote. Les constituant·es ne se révoquent pas entre elleux. À la demande d'un·e admin ou d'un·e com, les admins et les coms en décident à la majorité, comme pour l'élection.
+L'assemblée propose ses nouveaux membres à la majorité ; iels sont élu·es avec l'accord des admins et des coms, chaque corps votant à la majorité. Toute personne proposée occupe un siège jusqu'à l'issue de son vote. Les constituant·es ne se révoquent pas entre elleux. À la demande d'un·e admin ou d'un·e com, les admins et les coms en décident à la majorité, comme pour l'élection.
 
 ## 4
 
@@ -37,7 +37,7 @@ Chaque université populaire forme son microcosme, indépendamment de l'extérie
 
 ## 7
 
-Le ou la propriétaire tient le serveur et ne vote pas. Une assemblée générale constituée des concernés nomme les six premier·es constituant·es et, dans chaque université, jusqu'à dix admins et dix coms, puis un·e seul·e chaque fois qu'un corps est vide.
+Le ou la propriétaire tient le serveur et ne vote pas. Une assemblée générale constituée des concernés nomme les six premier·es constituant·es et, dans chaque université, des admins et des coms.
 
 Le propriétaire applique toute révision votée et ne change aucune règle sans vote. Son refus, motivé et public, n'est permis que pour ce qui est impossible à implémenter, menace l'anonymat ou est contraire à la loi. Tenant le serveur, iel n'y est tenu·e que par sa parole.
 

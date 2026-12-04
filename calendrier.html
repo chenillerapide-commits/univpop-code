@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#141210">
 <meta name="color-scheme" content="only light">
 <title>Univpop</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Cpath d='M17 0h15v32H7z' fill='%23cf2a1c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Cpath d='M19 0h13v32H9z' fill='%23cf2a1c'/%3E%3Cpath d='M7 5h6.500v14a2.500 2.500 0 0 0 5 0V5H25v14a9 9 0 0 1-18 0z' fill='%23fff5e6'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icon.png">
 <style>
 @font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(/fonts/anton-400.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:400;font-display:swap;src:url(/fonts/barlow-semi-condensed-400.woff2) format("woff2")}
@@ -79,7 +80,7 @@ s{color:var(--mute)}
 .stabs a{position:relative;font:700 12px var(--text);text-transform:uppercase;letter-spacing:.09em;padding:19px 0 16px;margin-right:16px;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;text-decoration:none}
 .stabs a.on{color:var(--ink);border-color:var(--red)}
 .stabs a b{display:inline-block;min-width:17px;margin-left:5px;padding:2px 4px;font:400 12px/13px var(--display);letter-spacing:0;text-align:center;background:var(--red);color:var(--on-red);vertical-align:1px}   /* groups that wait for an admin */
-.stabs a.glass{position:sticky;z-index:1;right:0;flex:none;display:flex;align-items:center;justify-content:flex-end;min-width:44px;margin:0 0 0 auto;padding:0 var(--gr) 0 0;color:var(--ink);background:var(--paper)}
+.stabs .glass{position:sticky;z-index:1;right:0;flex:none;display:flex;align-items:center;justify-content:flex-end;min-width:44px;margin:0 0 0 auto;padding:0 var(--gr) 0 0;color:var(--ink);background:var(--paper)}
 /* the two views of the calendar, beside its tab: each button is as tall as the row, its frame is drawn around the icon */
 .vw{position:relative;z-index:1;flex:none;display:flex;margin:0 16px 0 -8px}
 .vw button{width:32px;display:grid;place-items:center}
@@ -87,7 +88,7 @@ s{color:var(--mute)}
 .vw svg{box-sizing:content-box;width:16px;height:16px;padding:5px 8px;stroke-width:2.6;box-shadow:inset 0 0 0 2px var(--ink)}
 .vw button.on svg{background:var(--ink);color:var(--paper)}
 .stabs a:nth-last-child(2){margin-right:8px}
-@media (max-width:400px){.vw{margin:0 9px 0 -11px}.stabs a{margin-right:13px}.stabs a.glass{min-width:36px;margin-right:0}}   /* the tabs stay where they are on the wall; the views take the room between them */
+@media (max-width:400px){.vw{margin:0 9px 0 -11px}.stabs a{margin-right:13px}.stabs .glass{min-width:36px;margin-right:0}}   /* the tabs stay where they are on the wall; the views take the room between them */
 @media (max-width:340px){.vw{margin:0 6px 0 -12px}}
 
 /* agenda */
@@ -184,6 +185,19 @@ main.g{padding:0;margin-bottom:-30px}                 /* down to the bottom bar 
 .pad p{margin:0;padding:5px 0;border-bottom:1px solid var(--faint);font:500 15px/1.4 var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
 .pad p small{margin-left:8px;font:700 10px var(--text);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
 .pad p.ok span{text-decoration:line-through;color:var(--mute)}
+.pad p em{margin-right:8px;padding:2px 6px;font:700 10px var(--text);font-style:normal;text-transform:uppercase;letter-spacing:.08em;background:var(--green);color:var(--paper);vertical-align:1px}
+.unb{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:30px;height:44px;margin:0 -4px 0 -6px;color:inherit}
+.unb svg{width:22px;height:22px;stroke-width:3.4}
+.site .qrb{margin-right:auto}
+.unl{display:grid;padding:6px 0 4px}
+.unl a{display:flex;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid var(--faint);font:400 28px/1.1 var(--display);text-transform:uppercase;letter-spacing:.01em;text-decoration:none;color:inherit;overflow-wrap:anywhere}
+.unl a:first-child{border-top:0}
+.unl a.on{color:var(--red)}
+.acts.two>*{flex:1}
+.acts.col{flex-direction:column}
+.acts a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
+.sr>small{display:block;margin:12px 0 -2px;font:700 11px var(--text);text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.done .ct{font:600 15px/1.3 var(--text);overflow-wrap:anywhere;text-align:left}
 .pad textarea{display:block;width:100%;min-height:60px;margin:8px 0;padding:6px 0;font:500 15px/1.4 var(--text);color:var(--ink);background:none;border:0;outline:0;resize:vertical}
 .pad .btn{flex:none;height:40px}
 .sq{width:44px;height:44px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--ink)}
@@ -346,7 +360,7 @@ const stamp=t=>{if(!t)return '';const d=new Date(t);return `${d.getDate()} ${MO[
 const tm=c=>c.start+(c.end?'–'+c.end:'');
 const short=(s,n=40)=>s.length>n?s.slice(0,n-1)+'…':s;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const P={plus:'<path d="M12 4v16M4 12h16"/>',check:'<path d="M4.5 12.5l5 5L19.500 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',left:'<path d="M14.500 5l-7 7 7 7"/>',right:'<path d="M9.500 5l7 7-7 7"/>',qr:'<path d="M4.500 4.500h5v5h-5zM14.500 4.500h5v5h-5zM4.500 14.500h5v5h-5zM15 15h.01M19 15h.01M17 17.200h.01M15 19.400h.01M19 19.400h.01"/>',find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+const P={plus:'<path d="M12 4v16M4 12h16"/>',share:'<path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M5 13v7h14v-7"/>',down:'<path d="M5 9l7 7 7-7"/>',check:'<path d="M4.5 12.5l5 5L19.500 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',left:'<path d="M14.500 5l-7 7 7 7"/>',right:'<path d="M9.500 5l7 7-7 7"/>',qr:'<path d="M4.500 4.500h5v5h-5zM14.500 4.500h5v5h-5zM4.500 14.500h5v5h-5zM15 15h.01M19 15h.01M17 17.200h.01M15 19.400h.01M19 19.400h.01"/>',find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
   list:'<path d="M4 6h16M4 12h16M4 18h16"/>',grid:'<path d="M4 5h16v14H4zM12 5v14M4 12h16"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const KIND={add:'Ajout',edit:'Modification',del:'Suppression'};
@@ -366,6 +380,8 @@ const until=c=>c.end?mins(c.end):mins(c.start)+60;   // no end given: count one 
 
 /* ---------- server ---------- */
 const UNI=decodeURIComponent(location.pathname.split('/').filter(Boolean)[0]||'');
+let COURS=+(location.pathname.match(/\/cours\/(\d{1,9})\/?$/)||[])[1]||0;   // /jussieu/cours/12: the calendar, opened on that class (the address « Partager » gives)
+let SUJET=(new URLSearchParams(location.search).get('sujet')||'').slice(0,140);   // /jussieu/calendrier?sujet=…: « Donner ce cours », in the box of ideas
 let TOKEN=UNI?store.get('up-admin-'+UNI)||'':'';   // the wall reads the same one: one link for both
 {                                                   // a personal admin link ends with #admin=…: keep it on this device, out of the address bar
   const m=location.hash.match(/^#(?:admin|com)=([\w-]{10,})$/);
@@ -423,13 +439,15 @@ function countVisit(){                               // once a day per browser, 
 async function load(){
   try{
     const s=await api('GET',`/u/${UNI}/state`);
-    uni=s.uni;db.classes=s.classes;db.counts=s.counts||{};db.props=s.proposals;admin=me=s.admin;state.com=s.com;db.admins=s.admins||[];db.motions=s.motions||[];db.assembly=s.assembly||NOASM;db.retours=s.retours||[];db.teams=s.teams||0;
+    uni=s.uni;db.classes=s.classes;db.counts=s.counts||{};db.props=s.proposals;admin=me=s.admin;state.com=s.com;db.admins=s.admins||[];db.motions=s.motions||[];db.assembly=s.assembly||NOASM;db.retours=s.retours||[];db.teams=s.teams||0;db.ideas=s.ideas||0;
     perms=rooms().filter(r=>(uni.perms||[]).some(x=>pkey(x)===pkey(r.id)));
     if(!state.filter||(!admin&&['adm','ret'].includes(state.filter)))state.filter='p';
     state.loading=false;if(noteKind==='net')$('#note').hidden=true;
     document.title=`Calendrier · ${uni.name}`;
     if(!state.counted){state.counted=true;countVisit()}
     refresh();
+    if(COURS){const id=COURS;COURS=0;try{history.replaceState(null,'',`/${UNI}/calendrier`)}catch{}const c=klass(id);if(c){state.day=state.from=c.date;render();classSheet(id)}else note('Ce cours n’existe plus','',5000)}
+    if(SUJET){const t=SUJET;SUJET='';formSheet();const i=$('#f-title');if(i)i.value=t;try{history.replaceState(null,'',location.pathname)}catch{}}   // from the box of ideas: the class about that subject, to propose
   }catch(e){
     if(e.status===404){state.loading=false;$('#app').innerHTML='<main class="plain"><p class="none">Université inconnue</p></main>';$('#nav').hidden=true}
     else note('Connexion impossible pour l’instant','net',0);
@@ -482,6 +500,7 @@ function row(c){                                    // everything about a class,
 }
 const addBtn=d=>`<button data-a="new" data-d="${d}" aria-label="${admin?'Ajouter':'Proposer'} un cours ce jour">${ic('plus')}</button>`;
 const ELSE='Ailleurs';
+let G0=9;                                           // the first hour the Tableau shows
 function gridView(d){                               // one day in one place: a column per room, time going down
   const day=dayItems(d),it=day.filter(c=>!isPerm(c)),same=(a,b)=>pkey(a)===pkey(b),at=(c,p)=>p===ELSE?pidx(c.place)<0:same(c.place,p);
   const cnt=p=>it.filter(c=>at(c,p)).length;
@@ -500,7 +519,8 @@ function gridView(d){                               // one day in one place: a c
   if(!cols.length)cols.push({place:P===ELSE?'':P,room:'',it:[]});
   const many=cols.length>1;
   perms.forEach(r=>cols.push({...r,pm:true,it:day.filter(c=>isPerm(c)&&pkey(c.room)===pkey(r.room)&&pkey(c.place)===pkey(r.place)).map(c=>({c,s:mins(c.start),e:Math.max(until(c),mins(c.start)+30)}))}));   // whatever the place: the permanence rooms, at the right
-  const h0=0,h1=24;                                  // the whole day, midnight to midnight: render() opens it at 9 h
+  const all=cols.flatMap(k=>k.it);                   // 9 h to 22 h, and wider only for a class of that day that starts before or ends after
+  const h0=G0=Math.min(9,...all.map(x=>Math.floor(x.s/60))),h1=Math.min(24,Math.max(22,...all.map(x=>Math.ceil(x.e/60))));
   const px=m=>(m-h0*60)*64/60,hours=[...Array(h1-h0)].map((_,i)=>h0+i);
   cols.forEach(k=>{                                 // two classes in one room at the same time sit next to each other
     const ends=[];
@@ -521,8 +541,8 @@ function gridView(d){                               // one day in one place: a c
 
 const viewBtn=(k,l,i)=>`<button class="${state.mode===k?'on':''}" data-a="mode" data-m="${k}" aria-label="${l}" aria-pressed="${state.mode===k}" title="${l}">${ic(i)}</button>`;
 // The tabs of the university, as on the wall. The constitution is the last line of « Ressources ».
-const site=()=>`<div class="site"><div class="mast"><a class="month" href="/"><span>${esc(uni.name||UNI)}</span></a><a class="qrb" href="/${esc(UNI)}?qr" aria-label="QR code">${ic('qr')}</a><h1>Univpop</h1></div></div>`;
-const stabs=()=>`<nav class="stabs"><a href="/${esc(UNI)}">À la une</a><a class="on" href="/${esc(UNI)}/calendrier">Calendrier</a><div class="vw">${viewBtn('jour','Semaine','list')}${viewBtn('salles','Tableau','grid')}</div><a href="/${esc(UNI)}?liste">Ressources</a><a href="/${esc(UNI)}?groupes">Groupes${db.teams?`<b>${db.teams}</b>`:''}</a><a href="/${esc(UNI)}?stats">Stats</a><a class="glass" href="/${esc(UNI)}?liste" aria-label="Chercher">${ic('find')}</a></nav>`;
+const site=()=>`<div class="site"><div class="mast"><a class="month" href="/"><span>${esc(uni.name||UNI)}</span></a><button class="unb" data-a="unis" aria-label="Autres universités" aria-haspopup="dialog">${ic('down')}</button><a class="qrb" href="/${esc(UNI)}?qr" aria-label="QR code">${ic('qr')}</a><h1>Univpop</h1></div></div>`;
+const stabs=()=>`<nav class="stabs"><a href="/${esc(UNI)}">À la une</a><a class="on" href="/${esc(UNI)}/calendrier">Calendrier</a><div class="vw">${viewBtn('jour','Semaine','list')}${viewBtn('salles','Tableau','grid')}<button data-a="prog" aria-label="Agenda" title="Agenda">${ic('share')}</button></div><a href="/${esc(UNI)}?liste">Ressources</a><a href="/${esc(UNI)}?groupes">Groupes${db.teams?`<b>${db.teams}</b>`:''}</a><a href="/${esc(UNI)}?idees">Idées${db.ideas?`<b>${db.ideas}</b>`:''}</a><a href="/${esc(UNI)}?stats">Stats</a><button class="glass" data-a="seek" aria-label="Chercher un cours">${ic('find')}</button></nav>`;
 const daySec=d=>{const it=dayItems(d);
   return `<section class="day${d===today?' now':''}${it.length?'':' nil'}" id="d-${d}">
     <h2><b>${DAYS[wdi(d)]} ${+d.slice(8)}<small> ${MON[+d.slice(5,7)-1]}</small></b>${d===today?'<em>aujourd’hui</em>':''}<span>${it.length||''}</span>${addBtn(d)}</h2>
@@ -607,7 +627,7 @@ function peopleView(row){
     ${asm.members.map(a=>`<div class="arow"><b>${esc(a.label)}</b>${a.status==='invited'?'<em>code non utilisé</em>':''}${a.rev?`<button class="btn dg sm" data-a="arevoke" data-id="${a.id}">Révoquer</button>`:''}</div>`).join('')}
     ${done.length||adone.length?`<h2 class="sec">Votes clos</h2>${done.map(m=>`<div class="arow"><b>${esc(m.label)}</b><em>${what(m)} · ${m.status==='passed'?'oui':'non'}</em></div>`).join('')}${adone.map(a=>`<div class="arow"><b>${esc(a.label)}</b><em>${AK[a.kind]} · ${a.status==='passed'?'oui':'non'}</em></div>`).join('')}`:''}`;
 }
-const padView=()=>`<div class="pad">${db.retours.map(r=>`<p class="${r.done?'ok':''}"><span>${esc(r.text)}</span><small>${esc(r.by)}</small></p>`).join('')}
+const padView=()=>`<div class="pad">${db.retours.map(r=>`<p class="${r.done?'ok':''}">${r.done?'<em>Fait</em>':''}<span>${esc(r.text)}</span><small>${esc(r.by)}</small></p>`).join('')}
       <form class="form" id="retour" novalidate><textarea class="sm" id="rt-text" name="text" rows="2" maxlength="1000" aria-label="À changer ou à ajouter sur le site"></textarea><button class="btn" type="submit">Ajouter</button></form></div>`;   // the admins' and the coms' notepad: what should change or be added on the site; a line is struck through once done
 function adminView(){                               // one admin alone for the lock and the rooms; the votes are in peopleView
   const rs=rooms(),saved=uni.rooms.length>0,nOff=rs.filter(r=>r.off).length;
@@ -617,6 +637,8 @@ function adminView(){                               // one admin alone for the l
   return `${state.link?linkBox(state.link):''}
     <h2 class="sec">Calendrier</h2>
     <form class="form inline" id="roll" novalidate><label class="f"><span>Annuler tout à partir du changement n°</span><input id="r-from" name="from" inputmode="numeric" maxlength="6" autocomplete="off"></label><button class="btn dg" type="submit">Annuler</button></form>
+    <h2 class="sec">Contact</h2>
+    <form class="form inline" id="contact" novalidate><label class="f"><span>Contact (public) · mail, @nom ou lien</span><input id="c-contact" name="contact" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(uni.contact||'')}"></label><button class="btn" type="submit">Enregistrer</button></form>
     <h2 class="sec">Lieux<small>${uni.places.length}</small></h2>
     ${ranked().map(p=>state.pren===p?`<form class="form inline" id="pren" data-p="${esc(p)}" novalidate><label class="f"><span>Nouveau nom</span><input id="pr-to" name="to" maxlength="90" autocomplete="off" value="${esc(p)}"></label><button class="btn" type="submit">Renommer</button></form>`
       :`<div class="arow"><b>${esc(p)}</b>${nIn(p)?`<em>${nIn(p)} cours</em>`:''}<span class="two"><button class="btn out sm" data-a="pren" data-p="${esc(p)}">Renommer</button><button class="btn dg sm" data-a="pdel" data-p="${esc(p)}">Supprimer</button></span></div>`).join('')}
@@ -653,7 +675,7 @@ function render(){
   document.documentElement.style.setProperty('--mh',($('.site')?.offsetHeight||0)+'px');   // the name band above the header: see .grid
   const now=$('.gridw');
   if(now){                                            // the Tableau opens at 9 h, and again for each other day; otherwise fresh data must not move the grid under the finger
-    if(at&&shown===state.day)now.scrollTo(...at);else now.scrollTo(at?at[0]:0,9*64);
+    if(at&&shown===state.day)now.scrollTo(...at);else now.scrollTo(at?at[0]:0,Math.max(0,9-G0)*64);
     shown=state.day;
   }else shown='';
   if(state.tab==='props'){drawList();scrollTo(0,y)}   // the list is empty while the header is measured, which sends the page to the top: back where it was
@@ -706,9 +728,16 @@ function closeSheet(){
   s.style.transition='transform .2s ease-in';s.style.transform='translateY(110%)';b.style.opacity=0;
   closing=setTimeout(()=>{w.hidden=true;w.innerHTML='';document.body.style.overflow=''},200);
 }
+function drawSeek(v){                               // the classes that have these words, in their name, who gives them, where, or their notes: those to come first
+  const ws=v.toLowerCase().split(/\s+/).filter(Boolean),e=$('#cres');if(!e)return;
+  if(!ws.length)return void(e.innerHTML='');
+  const hit=db.classes.filter(c=>{const t=[c.title,c.host,c.place,c.room,c.type,c.notes].join(' ').toLowerCase();return ws.every(w=>t.includes(w))});
+  const key=c=>c.date+c.start,next=hit.filter(c=>c.date>=today).sort((a,b)=>key(a)<key(b)?-1:1),past=hit.filter(c=>c.date<today).sort((a,b)=>key(a)<key(b)?1:-1);
+  e.innerHTML=[...next,...past].slice(0,40).map(c=>`<div class="sr"><small>${dlong(c.date)}</small>${row(c)}</div>`).join('')||'<p class="none">Aucun résultat</p>';
+}
 function showDone(n,applied){
   if(!$('#sheet .in'))return;
-  $('#sheet .in').innerHTML=`<button class="done" data-a="close"><small>${applied?'C’est en ligne':'Proposition envoyée'}</small><span class="num"><i>N°</i>${n}</span></button>`;
+  $('#sheet .in').innerHTML=`<button class="done" data-a="close"><small>${applied?'C’est en ligne':'Proposition envoyée'}</small><span class="num"><i>N°</i>${n}</span>${!applied&&uni.contact?`<span class="ct">${esc(uni.contact)}</span>`:''}</button>`;
   $('#sheet .sheet').scrollTop=0;
 }
 function view(c,o){                                 // a class in full; with o, what a proposal changes
@@ -722,10 +751,12 @@ function view(c,o){                                 // a class in full; with o, 
 function classSheet(id){
   const c=klass(id);if(!c)return;
   const pend=pendFor(c.id),n=db.counts[c.id];           // n: how many people were there, as an admin counted them
-  openSheet(view({...c,contact:reach(c)})+(n!=null&&!admin?`<dl class="info"><div><dt>présent·es</dt><dd>${n}</dd></div></dl>`:'')
+  const by=admin&&db.props.filter(p=>p.target===c.id&&p.status==='a'&&p.decBy).sort((a,b)=>b.n-a.n)[0]?.decBy;   // the admin who let its last change through: whom to ask about it
+  openSheet(view({...c,contact:reach(c)})+(by?`<dl class="info"><div><dt>accepté par</dt><dd>${esc(by)}</dd></div></dl>`:'')+(n!=null&&!admin?`<dl class="info"><div><dt>présent·es</dt><dd>${n}</dd></div></dl>`:'')
     +(admin?`<form class="form inline" id="count" data-id="${c.id}" novalidate><label class="f"><span>Présent·es</span><input id="k-n" name="n" inputmode="numeric" maxlength="4" autocomplete="off" value="${n??''}"></label><button class="btn" type="submit">Noter</button></form>`:'')
     +(pend.length?`<div class="chips">${pend.map(p=>`<button class="chip" data-a="prop" data-n="${p.n}">#${p.n} · ${KIND[p.kind]} en attente</button>`).join('')}</div>`:'')
-    +`<div class="acts"><button class="btn" data-a="edit" data-id="${c.id}">${admin?'Modifier':'Proposer une modification'}</button></div>`);
+    +`<div class="acts two"><button class="btn out" data-a="share" data-id="${c.id}">Partager</button><a class="btn out" href="/${esc(UNI)}/cours/${c.id}.ics">Agenda</a></div>
+      <div class="acts"><button class="btn" data-a="edit" data-id="${c.id}">${admin?'Modifier':'Proposer une modification'}</button></div>`);
 }
 function propSheet(n){
   const p=prop(n);if(!p)return;
@@ -861,7 +892,19 @@ const A={
     try{await navigator.clipboard.writeText(state.link.url);el.textContent='Copié'}
     catch{const r=document.createRange();r.selectNodeContents($('#lk'));getSelection().removeAllRanges();getSelection().addRange(r)}
   },
-  unlink:()=>{state.link=null;render()}
+  unlink:()=>{state.link=null;render()},
+  share:async d=>{                                   // the address of one class, to send: the phone's own sheet where there is one, copied otherwise
+    const c=klass(d.id);if(!c)return;const url=`${location.origin}/${UNI}/cours/${c.id}`;
+    try{if(navigator.share)return await navigator.share({title:c.title,url});await navigator.clipboard.writeText(url);note('Lien copié')}
+    catch(e){if(e.name!=='AbortError')note(url,'',9000)}
+  },
+  prog:()=>openSheet(`<div class="acts col"><a class="btn" href="webcal://${location.host}/${esc(UNI)}/calendrier.ics">S’abonner · agenda</a>
+    <a class="btn out" href="/${esc(UNI)}/calendrier.ics">Télécharger · agenda</a></div>`),
+  seek:()=>{openSheet(`<label class="f big"><span>Chercher un cours</span><input id="cq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="60"></label><div id="cres"></div>`);$('#cq').focus()},
+  unis:async()=>{                                    // the other universities, from the arrow beside the name: their calendars
+    try{const us=await api('GET','/unis');openSheet(`<nav class="unl">${us.map(u=>`<a class="${u.id===UNI?'on':''}" href="${esc(u.url||'/'+u.id+'/calendrier')}">${esc(u.name)}</a>`).join('')}</nav>`)}
+    catch{note('Connexion impossible pour l’instant','',5000)}
+  }
 };
 // A finger is wider than a drawn button: a tap that lands on nothing goes to the nearest control within NEAR px. A tap right on something is never moved.
 const HIT='a[href],button,[data-a],input,select,textarea,label,summary',NEAR=16;let finger=false;
@@ -921,6 +964,7 @@ document.addEventListener('submit',e=>{
     f.elements.place.blur();
     return act(`/u/${UNI}/places`,{op:'add',place},()=>note('Lieu ajouté'));
   }
+  if(f.id==='contact')return act(`/u/${UNI}/contact`,{contact:f.elements.contact.value.trim()},()=>note('Enregistré'));   // where to write to the university, for everyone to read
   if(f.id==='retour'){
     const text=f.elements.text.value.trim();if(!text)return shake($('.btn',f));
     f.elements.text.blur();
@@ -935,6 +979,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){state.q=e.target.value;drawList()}
+  if(e.target.id==='cq')drawSeek(e.target.value);
   if(e.target.id==='f-room')drawRooms(e.target.form);
 });
 document.addEventListener('change',e=>{

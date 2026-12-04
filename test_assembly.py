@@ -177,7 +177,7 @@ class Reading(Base):
         j = self.asm()
         self.assertIn("# Constitution d'Univpop", j["law"])
         self.assertIn("## 3\n", j["law"])
-        self.assertEqual((j["min"], j["max"]), (6, 12))
+        self.assertEqual((j["min"], "max" in j), (6, False))
 
     def test_everyone_reads_the_names_of_the_members(self):
         cs = self.six()
@@ -669,19 +669,6 @@ class ComingIn(Base):
         self.act(self.cs[0], want=400, kind="add", label=" ")
         self.act(self.cs[0], want=400, kind="add", label="x" * 41)
 
-    def test_never_more_than_twelve(self):
-        cs = list(self.cs)
-        for n in range(7, 12):
-            cs.append(self.fast(cs, f"C{n}"))
-        self.assertEqual(self.asm()["n"], 11)
-        j = self.act(cs[0], kind="add", label="Douze")  # the twelfth seat is taken as soon as it is proposed
-        self.act(cs[1], want=409, kind="add", label="Treize")
-        self.cvote(cs[1], j["id"], False)
-        for t in cs[2:7]:
-            self.cvote(t, j["id"], False)  # 6 against of 11: the seat is free again
-        self.assertEqual(self.one(cs[0], j["id"])["status"], "rejected")
-        self.act(cs[1], kind="add", label="Treize")
-
     def fast(self, cs, label):
         j = self.act(cs[0], kind="add", label=label)
         for t in cs[1:]:
@@ -692,13 +679,12 @@ class ComingIn(Base):
             self.mvote(x, j["id"])
         return self.ajoin(j["code"])
 
-    def test_twelve_in_place_and_nobody_is_proposed(self):
+    def test_an_assembly_has_no_most(self):
         cs = list(self.cs)
         for n in range(7, 13):
             cs.append(self.fast(cs, f"C{n}"))
         self.assertEqual(self.asm()["n"], 12)
-        self.assertEqual(self.act(cs[0], want=409, kind="add", label="Treize")["error"],
-                         "L’assemblée compte douze constituant·es au plus")
+        self.assertIn("id", self.act(cs[0], kind="add", label="Treize"))  # a thirteenth is proposed like the others
         aid = self.act(cs[0], kind="text", text="Un")["id"]  # twelve: nine for a text
         self.assertEqual(self.one(cs[0], aid)["votes"][0]["need"], 9)
 

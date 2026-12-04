@@ -51,6 +51,8 @@ def local_now():
 
 HERE = Path(__file__).resolve().parent
 SLUG = r"[a-z0-9][a-z0-9-]{0,39}"
+DAYS_FR = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+MONTHS_FR = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 # ---- the calendar: what a class holds
 # type ("Cours, Débat"), inout ("Intérieur, Extérieur") and gear ("Tableau, Feutres") are choices joined by commas
 # tbc: "1" while its room is asked for and not obtained yet (« salle à confirmer »)
@@ -80,6 +82,8 @@ LOG_KEEP = 300    # lines of the journal kept per university
 TEAM_FIELDS = ("title", "body", "contact", "seek", "docs", "state")
 TEAM_LIMITS = {"title": 200, "body": 1500, "contact": 200, "seek": 300, "docs": 500, "state": 10}
 TEAM_STATES = ("ouvert", "complet", "termine")
+IDEAS_MAX, IDEAS_WAIT, IDEA_VOTES = 300, 40, 60  # ideas of one university, those that wait, and the votes one internet
+#   address gives one idea in a day (a whole campus can share an address)
 TEAMS_WAIT = 40   # groups waiting for an admin: no more are taken beyond
 TEAMS_MAX = 300   # groups of one university, online or waiting
 MAX_POST = 320000  # bytes: the longest text of the wall, even sent with every letter escaped (\u00e9: 6 bytes)
@@ -93,9 +97,10 @@ CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 -- unis.paused: the rooms of that list that cannot be picked for now
 -- unis.perms: the rooms of that list where permanences are held (tutors who are there for whoever comes by): the day
 --   grid shows them apart, at the right, and the form offers them, and only them, to a class of the type « Permanence »
+-- unis.contact: where to write to that university, for everyone to read (a mail, an @name or a link); its admins set it
 CREATE TABLE IF NOT EXISTS unis(id TEXT PRIMARY KEY, name TEXT NOT NULL, places TEXT NOT NULL,
   open INTEGER NOT NULL DEFAULT 1, rooms TEXT NOT NULL DEFAULT '[]', paused TEXT NOT NULL DEFAULT '[]',
-  law TEXT NOT NULL DEFAULT '', perms TEXT NOT NULL DEFAULT '[]');
+  law TEXT NOT NULL DEFAULT '', perms TEXT NOT NULL DEFAULT '[]', contact TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS classes(id INTEGER PRIMARY KEY AUTOINCREMENT, uni TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS proposals(
   uni TEXT NOT NULL, n INTEGER NOT NULL, kind TEXT NOT NULL, target INTEGER,
@@ -161,6 +166,10 @@ CREATE TABLE IF NOT EXISTS visits(uni TEXT NOT NULL, day TEXT NOT NULL, n INTEGE
 -- a line each. The owner strikes a line through once it is done (done: when), or erases it.
 CREATE TABLE IF NOT EXISTS retours(id INTEGER PRIMARY KEY AUTOINCREMENT, uni TEXT NOT NULL, ts INTEGER NOT NULL,
   author INTEGER NOT NULL, text TEXT NOT NULL, done INTEGER);
+-- ideas: the box of ideas of a university (/jussieu?idees): a subject someone would like a class about, one line.
+-- Anyone proposes one; an admin accepts it, and it is online. votes: how many said they would come. A number, nothing about who.
+CREATE TABLE IF NOT EXISTS ideas(id INTEGER PRIMARY KEY AUTOINCREMENT, uni TEXT NOT NULL, ts INTEGER NOT NULL,
+  text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'p', votes INTEGER NOT NULL DEFAULT 0);
 -- asks: another université populaire asks for its own pages (/?nouvelle). Read by the owner only, who erases them.
 CREATE TABLE IF NOT EXISTS asks(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, name TEXT NOT NULL,
   places TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL, note TEXT NOT NULL DEFAULT '');
@@ -183,11 +192,10 @@ CODE_DIGITS, CODE_DAYS, CODE_TRIES = 12, 7, 10  # a newcomer's number: its lengt
 ROLES = {"admin": "admins", "com": "coms"}
 ACROSS = {"admin": (1, 3), "com": (2, 3)}  # who votes: the share of them that is needed
 FLOOR = {"admin": 4, "com": 6}  # a kind never shrinks below this: at that number or under it, nobody of it is revoked
-OWNER_NAMES = 10  # how many of each kind the general assembly names in a university; the owner only types them in
 # The assembly of a university alone changes its constitution. Six constituants at least: under six it decides
 # nothing, and at six nobody leaves it. Twelve at most. The general assembly names the first six; a text changes
 # with three quarters of them.
-ASM_MIN, ASM_MAX = 6, 12
+ASM_MIN = 6  # an assembly has no most: as many constituants as it elects
 ASM_TEXT = 3000  # letters of a proposal: it fits in a short message even with every letter escaped
 ASM = "assemblee"  # its page: /jussieu/assemblee; never the name of a university
 BODIES = {"const": "constituant·es", "admin": "admins", "com": "coms"}
@@ -537,6 +545,14 @@ def qr(text, mask=None):
     return min((masked(k) for k in (range(8) if mask is None else [mask])), key=qr_penalty)
 
 
+def outside(url):
+    """The address of another server: https, a name, no path beyond the university's own (https://saclay.univpop.fr)."""
+    url = str(url or "").strip().rstrip("/")
+    if not re.fullmatch(r"https://[a-z0-9]([a-z0-9.-]{0,120}[a-z0-9])?(/[a-z0-9-]{1,40})?", url):
+        raise Err(400, "Adresse invalide : https://nom.exemple.fr")
+    return url
+
+
 def slugify(name):
     s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:40]
@@ -545,7 +561,9 @@ def slugify(name):
 class App:
     """All the rules. Every public method runs inside one transaction (see tx)."""
 
-    def __init__(self, db_path, rate_max=2, rate_window=60, rate_gap=0, reset_owner=False):
+    def __init__(self, db_path, rate_max=2, rate_window=60, rate_gap=0, reset_owner=False, first=None):
+        # first: the name and the places of the university a new database starts with (Jussieu when none is given)
+        named = first
         # anti-spam: at most rate_max changes per rate_window seconds from one internet address (admins exempt)
         self.db_path = str(db_path)
         self.files = Path(self.db_path).with_suffix(".files")  # the PDFs: data.sqlite → data.files/
@@ -555,8 +573,10 @@ class App:
         self.hits = {}
         self.misses = {}  # wrong numbers typed, per internet address
         self.forgot = 0  # when the old contacts were last erased
+        self.voted = {}  # votes for the ideas today per internet address, counted like the visits
         self.pings = {}  # visits counted today per internet address: in memory only, emptied each day
         self.new_owner_key = None
+        self.first_made = None  # the university this start opened, when the database was new and one was named
 
         def init(c):
             c.executescript(SCHEMA)
@@ -572,6 +592,9 @@ class App:
                 c.execute("ALTER TABLE unis ADD COLUMN law TEXT NOT NULL DEFAULT ''")
             if "perms" not in cols:
                 c.execute("ALTER TABLE unis ADD COLUMN perms TEXT NOT NULL DEFAULT '[]'")
+            if "contact" not in cols:  # the one address the pages showed until then was Jussieu's
+                c.execute("ALTER TABLE unis ADD COLUMN contact TEXT NOT NULL DEFAULT ''")
+                c.execute("UPDATE unis SET contact='communedejussieu@gmail.com' WHERE id='jussieu'")
             if "orig" not in [r["name"] for r in c.execute("PRAGMA table_info(proposals)")]:
                 c.execute("ALTER TABLE proposals ADD COLUMN orig TEXT")
             cols = [r["name"] for r in c.execute("PRAGMA table_info(admins)")]
@@ -602,11 +625,14 @@ class App:
                 c.execute("INSERT OR REPLACE INTO meta VALUES('owner', ?)", (sha(self.new_owner_key),))
             # contacts are erased for the changes made from now on: what was written before stays as it is
             c.execute("INSERT OR IGNORE INTO meta VALUES('contacts', ?)", (str(now()),))
-            if not c.execute("SELECT 1 FROM unis").fetchone():
+            if not c.execute("SELECT 1 FROM unis").fetchone() and named:
+                self.first_made = self.new_uni(c, named[0], list(named[1:]))["id"]
+            elif not c.execute("SELECT 1 FROM unis").fetchone():
                 c.execute("INSERT INTO unis(id,name,places) VALUES(?,?,?)", ("jussieu", "Jussieu", json.dumps(
                     ["Atrium", "Amphi", "À travers les barreaux"], ensure_ascii=False)))
 
         self.tx(init, begin=False)
+        self.away = self.tx(lambda c: self.stored(c, "moved"))  # read once: a move is followed by a restart
 
     def tx(self, fn, begin=True):
         with self.lock:
@@ -729,11 +755,53 @@ class App:
         # the working groups that wait for an admin: theirs to accept, from /jussieu?groupes
         out["teams"] = c.execute("SELECT COUNT(*) FROM teams WHERE uni=? AND status='p'",
                                  (uni,)).fetchone()[0] if me["role"] == "admin" else 0
+        out["ideas"] = c.execute("SELECT COUNT(*) FROM ideas WHERE uni=? AND status='p'",  # and the subjects, from ?idees
+                                 (uni,)).fetchone()[0] if me["role"] == "admin" else 0
         return out
 
     # ---- the calendar: everyone
+    def stored(self, c, k):
+        r = c.execute("SELECT v FROM meta WHERE k=?", (k,)).fetchone()
+        return json.loads(r["v"]) if r else {}
+
+    def here(self, c):
+        """The universities this server holds, without those that moved to a server of their own."""
+        moved = self.stored(c, "moved")
+        return [{"id": r["id"], "name": r["name"]} for r in c.execute("SELECT id,name FROM unis ORDER BY name")
+                if r["id"] not in moved]
+
     def unis(self, c):
-        return [{"id": r["id"], "name": r["name"]} for r in c.execute("SELECT id,name FROM unis ORDER BY name")]
+        """Those of this server, and those that live elsewhere (url): moved from here, or linked (see --link)."""
+        moved, names = self.stored(c, "moved"), {r["id"]: r["name"] for r in c.execute("SELECT id,name FROM unis")}
+        out = self.here(c) + [{"id": "", "name": names[k], "url": v} for k, v in moved.items() if k in names]
+        out += [{"id": "", "name": k, "url": v} for k, v in self.stored(c, "links").items()]
+        return sorted(out, key=lambda u: fold(u["name"]))
+
+    def link(self, c, name, url=None):
+        """A university that lives on another server, listed with those of this one. Command line only (--link, --unlink)."""
+        name, links = text(name, 60, "nom"), self.stored(c, "links")
+        if url is None:
+            if name not in links:
+                raise Err(404, "Aucun lien de ce nom")
+            del links[name]
+        else:
+            links[name] = outside(url)
+            if not name or len(links) > 200:
+                raise Err(400, "Lien invalide")
+        c.execute("INSERT OR REPLACE INTO meta VALUES('links', ?)", (json.dumps(links, ensure_ascii=False),))
+        return name
+
+    def move(self, c, uni, url=None):
+        """This university now lives at that address: its pages here send people there, and nothing of it is changed
+        here any more. Its data stays in this database, untouched. Without an address: it is back. Command line only."""
+        self.uni(c, uni)
+        moved = self.stored(c, "moved")
+        if url is None:
+            moved.pop(uni, None)
+        else:
+            moved[uni] = outside(url)
+        c.execute("INSERT OR REPLACE INTO meta VALUES('moved', ?)", (json.dumps(moved),))
+        return uni
 
     # ---- figures: everyone
     def visit(self, c, uni, body, ip, day=None):
@@ -899,7 +967,7 @@ class App:
             if adm:  # the proposer's name and who decided are for admins only
                 p["name"], p["decBy"] = r["name"], labels.get(r["dec_by"], "")
             props.append(p)
-        out = {"uni": {"id": u["id"], "name": u["name"], "places": json.loads(u["places"]),
+        out = {"uni": {"id": u["id"], "name": u["name"], "contact": u["contact"], "places": json.loads(u["places"]),
                        "rooms": json.loads(u["rooms"]), "paused": json.loads(u["paused"]),
                        "perms": json.loads(u["perms"])},
                "classes": [dict(shown(json.loads(r["data"])), id=r["id"])
@@ -1085,6 +1153,82 @@ class App:
             raise Err(404, "Ce groupe n’existe plus")
         return {"key": key}
 
+    # ---- the box of ideas: everyone
+    def ideas(self, c, uni, token):
+        """The subjects that are online, the most asked first. An admin also reads those that wait."""
+        u, adm = self.uni(c, uni), self.admin(c, uni, token)
+        rows = c.execute("SELECT * FROM ideas WHERE uni=? ORDER BY votes DESC, id DESC", (uni,)).fetchall()
+        one = lambda r: {"id": r["id"], "text": r["text"], "votes": r["votes"], "ts": r["ts"]}
+        out = {"ideas": [one(r) for r in rows if r["status"] == "a"]}
+        if adm:
+            out["waiting"] = [one(r) for r in rows if r["status"] == "p"]
+        return out
+
+    def idea_save(self, c, uni, body, token, ip):
+        """Anyone proposes a subject, in one line: it waits for an admin (an admin's own is online at once)."""
+        self.uni(c, uni)
+        adm = self.admin(c, uni, token)
+        if body.get("website"):  # honeypot, as for the proposals
+            raise Err(400, "Proposition refusée")
+        t = re.sub(r"\s+", " ", text(body.get("text", ""), 140, "sujet"))
+        if len(t) < 3:
+            raise Err(400, "Il manque le sujet")
+        if reachable(t):  # a subject, not a way to reach someone: nothing of the kind goes online from here
+            raise Err(400, "Pas de contact ici")
+        rows = c.execute("SELECT text,status FROM ideas WHERE uni=?", (uni,)).fetchall()
+        if any(fold(r["text"]) == fold(t) for r in rows):
+            raise Err(409, "Ce sujet est déjà proposé")
+        if not adm:
+            self.throttle(ip)
+            if sum(r["status"] == "p" for r in rows) >= IDEAS_WAIT:
+                raise Err(429, "Trop de sujets en attente, réessayez plus tard")
+        if len(rows) >= IDEAS_MAX:
+            raise Err(429, "Trop de sujets")
+        c.execute("INSERT INTO ideas(uni,ts,text,status) VALUES(?,?,?,?)", (uni, now(), t, "a" if adm else "p"))
+        return {"online": bool(adm)}
+
+    def idea_vote(self, c, uni, iid, ip, day=None):
+        """Someone would come to a class about that subject: one is added to its number, and nothing else is kept.
+        The browser remembers that it said so."""
+        self.uni(c, uni)
+        day = day or local_now().strftime("%Y-%m-%d")
+        if self.voted.get("day") != day:
+            self.voted = {"day": day}
+        k = (ip, iid)
+        if self.voted.get(k, 0) >= IDEA_VOTES:
+            raise Err(429, "Trop de voix d’un coup")
+        if not c.execute("UPDATE ideas SET votes=votes+1 WHERE id=? AND uni=? AND status='a'", (iid, uni)).rowcount:
+            raise Err(404, "Ce sujet n’existe plus")
+        self.voted[k] = self.voted.get(k, 0) + 1
+        return {"ok": True}
+
+    def idea_decide(self, c, uni, iid, body, token):
+        """An admin accepts a subject that waits, and it is online ({"accept": true}); or erases one, waiting or
+        online ({"accept": false}): a class about it was given, or it has no place here."""
+        self.need_admin(c, uni, token)
+        r = c.execute("SELECT status FROM ideas WHERE id=? AND uni=?", (iid, uni)).fetchone()
+        if not r:
+            raise Err(404, "Ce sujet n’existe plus")
+        if body.get("accept") is True:
+            if r["status"] != "p":
+                raise Err(409, "Déjà accepté")
+            c.execute("UPDATE ideas SET status='a', ts=? WHERE id=?", (now(), iid))
+        elif body.get("accept") is False:
+            c.execute("DELETE FROM ideas WHERE id=?", (iid,))
+        else:
+            raise Err(400, "Décision invalide")
+        return {"ok": True}
+
+    def set_contact(self, c, uni, body, token):
+        """Where to write to the university, shown to everyone: a mail address, an @name or a link. Any admin, no vote.
+        Empty: nothing is shown. Never a phone number: it would be someone's own."""
+        self.need_admin(c, uni, token)
+        t = re.sub(r"\s+", " ", text(body.get("contact", ""), 120, "contact"))
+        if t and (any(len(re.sub(r"\D", "", m)) >= 8 for m in re.findall(r"[+\d][\d .()/-]{6,}", t)) or not reachable(t)):
+            raise Err(400, "Contact illisible : un mail, un @nom ou un lien")
+        c.execute("UPDATE unis SET contact=? WHERE id=?", (t, uni))
+        return {"ok": True}
+
     # ---- the wall: everyone
     def wall(self, c, uni, token):
         """The whole wall of a university. The texts are left out: the page only shows their first words."""
@@ -1099,7 +1243,7 @@ class App:
         soon = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 86400))  # a day of margin: the page knows its own today
         coming = sorted((dict(json.loads(r["data"]), id=r["id"]) for r in c.execute(
             "SELECT id,data FROM classes WHERE uni=?", (uni,))), key=lambda d: (d["date"], d["start"]))
-        out = {"uni": {"id": u["id"], "name": u["name"]}, "items": items, "admin": None, "now": now(),
+        out = {"uni": {"id": u["id"], "name": u["name"], "contact": u["contact"]}, "items": items, "admin": None, "now": now(),
                # the next classes of the calendar, which the wall shows among its blocks: no contact, no notes
                "classes": [{k: d.get(k, "") for k in ("id", "title", "date", "start", "place", "room", "type", "tbc")}
                            for d in coming if d["date"] >= soon][:30]}
@@ -1146,7 +1290,55 @@ class App:
             out["by"] = a["label"] if a else ""
         return out
 
-    def head(self, c, uni, iid=0, cal=False, asm=False):
+    def klass(self, c, uni, cid):
+        r = c.execute("SELECT data FROM classes WHERE id=? AND uni=?", (cid, uni)).fetchone()
+        return json.loads(r["data"]) if r else None
+
+    def ics(self, c, uni, cid=None, today=None):
+        """The classes of a university as a calendar file (iCalendar), for a phone's or a computer's calendar: one class
+        (/jussieu/cours/12.ics), or all of them from a month ago on (/jussieu/calendrier.ics, which a calendar can follow).
+        What everyone reads of a class, and nothing else: never its contact."""
+        u = self.uni(c, uni)
+        if cid is None:
+            since = ((today or local_now().date()) - datetime.timedelta(days=30)).isoformat()
+            rows = [(r["id"], json.loads(r["data"])) for r in c.execute("SELECT id,data FROM classes WHERE uni=? ORDER BY id", (uni,))]
+            rows = [(i, d) for i, d in rows if d["date"] >= since]
+        else:
+            d = self.klass(c, uni, cid)
+            if not d:
+                raise Err(404, "Ce cours n’existe plus")
+            rows = [(cid, d)]
+        esc = lambda t: t.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+        def utc(day, hm, plus=0):
+            t = datetime.datetime.fromisoformat(f"{day}T{hm or '00:00'}").replace(tzinfo=PARIS) + datetime.timedelta(minutes=plus)
+            return t.astimezone(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//univpop//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+               "X-WR-CALNAME:" + esc(f"Univpop {u['name']}"), "X-WR-TIMEZONE:Europe/Paris"]
+        for i, d in rows:
+            end = utc(d["date"], d["end"]) if d.get("end") and d["end"] > d["start"] else utc(d["date"], d["start"], 60)
+            more = [x for x in (d.get("type", ""), d.get("host", ""), d.get("notes", "")) if x]
+            out += ["BEGIN:VEVENT", f"UID:{uni}-{i}@univpop", "DTSTAMP:" + utc(d["date"], d["start"]),
+                    "DTSTART:" + utc(d["date"], d["start"]), "DTEND:" + end,
+                    "SUMMARY:" + esc(d["title"] + (" (à confirmer)" if d.get("tbc") else "")),
+                    "LOCATION:" + esc(" ".join(x for x in (d.get("place", ""), d.get("room", "")) if x))]
+            if more:
+                out.append("DESCRIPTION:" + esc("\n".join(more)))
+            out.append("END:VEVENT")
+        out.append("END:VCALENDAR")
+        lines = []
+        for l in out:  # a line holds 75 bytes at most: the rest goes on the next ones, after a space
+            b = l.encode()
+            while len(b) > 75:
+                k = 75
+                while (b[k] & 0xC0) == 0x80:  # never in the middle of a letter
+                    k -= 1
+                lines.append(b[:k])
+                b = b" " + b[k:]
+            lines.append(b)
+        return b"\r\n".join(lines) + b"\r\n"
+
+    def head(self, c, uni, iid=0, cal=False, asm=False, cid=0):
         """Title and description of an address, for search engines and for the preview that chat apps show
         when it is shared. Third: whether the address leads somewhere (see page)."""
         what = "calendrier, comptes rendus, articles, réseaux"
@@ -1156,6 +1348,14 @@ class App:
         if asm:
             return (f"Assemblée constituante · {u['name']}",
                     f"{u['name']} : sa constitution, ses membres, et ce qui est proposé pour la changer.", True)
+        if cid:  # one class (/jussieu/cours/12): what it is, when and where, for whoever is sent its address
+            d = self.klass(c, uni, cid)
+            if not d:
+                return f"Calendrier · {u['name']}", f"{u['name']} : les cours, jour par jour.", False
+            day = datetime.date.fromisoformat(d["date"])
+            when = f"{DAYS_FR[day.weekday()]} {day.day}{'er' if day.day == 1 else ''} {MONTHS_FR[day.month - 1]}, {d['start'].replace(':', ' h ')}"
+            where = " ".join(x for x in (d.get("place", ""), d.get("room", "")) if x)
+            return (f"{d['title']} · {when}", " · ".join(x for x in (where, d.get("host", ""), f"Univpop {u['name']}") if x), True)
         if cal:
             return f"Calendrier · {u['name']}", f"{u['name']} : les cours, jour par jour.", True
         r = c.execute("SELECT data FROM items WHERE id=? AND uni=? AND gone IS NULL", (iid, uni)).fetchone() if iid else None
@@ -1725,7 +1925,7 @@ class App:
         names = {role: [r["label"] for r in c.execute(
             "SELECT label FROM admins WHERE uni=? AND role=? AND status='active' ORDER BY id", (uni, role))] for role in ROLES}
         return {"me": {"id": me["id"], "label": me["label"]} if me else None, "name": self.uni(c, uni)["name"],
-                "n": self.asm_count(c, uni), "min": ASM_MIN, "max": ASM_MAX, "law": written, "articles": titles(written),
+                "n": self.asm_count(c, uni), "min": ASM_MIN, "law": written, "articles": titles(written),
                 "members": [{"id": r["id"], "label": r["label"], "status": r["status"]} for r in self.asm_members(c, uni)],
                 "admins": names["admin"], "coms": names["com"],
                 "acts": [self.asm_act(c, m, "const" if me else None, me["id"] if me else None) for m in c.execute(
@@ -1757,9 +1957,6 @@ class App:
             label = text(body.get("label", ""), 40, "nom")
             if not label:
                 raise Err(400, "Il manque un nom")
-            if c.execute("SELECT COUNT(*) FROM consts WHERE uni=? AND status IN('active','invited','pending')",
-                         (uni,)).fetchone()[0] >= ASM_MAX:
-                raise Err(409, "L’assemblée compte douze constituant·es au plus")
             code = "".join(secrets.choice("0123456789") for _ in range(CODE_DIGITS))  # passed on, as for an admin
             target = c.execute("INSERT INTO consts(uni,label,token,status,ts,code,code_until) VALUES(?,?,?,'pending',?,?,?)",
                                (uni, label, "none:" + secrets.token_hex(12), now(), code_hash(f"{ASM}:{uni}", code),
@@ -1882,10 +2079,9 @@ class App:
         out = []
         for r in c.execute("SELECT * FROM unis ORDER BY name").fetchall():
             self.asm_settle(c, r["id"])
-            left = {role: self.owner_left(c, r["id"], role) for role in ROLES}  # still to name
             out.append({"id": r["id"], "name": r["name"], "places": json.loads(r["places"]),
                         "admins": self.active(c, r["id"]), "coms": self.active(c, r["id"], "com"),
-                        "consts": self.asm_count(c, r["id"]), "left": dict(left, const=self.owner_const_left(c, r["id"])),
+                        "consts": self.asm_count(c, r["id"]), "left": {"const": self.owner_const_left(c, r["id"])},  # the first six still to name; admins and coms: as many as named
                         # what its assembly voted, and waits to be applied
                         "acts": [{"id": m["id"], "text": m["text"], "by": m["author"], "article": m["article"],
                                   "about": m["about"]} for m in c.execute(
@@ -1894,11 +2090,6 @@ class App:
                 "retours": [dict(r) for r in c.execute(
                     "SELECT r.id, r.uni, r.ts, r.text, r.done, COALESCE(a.label,'') AS by, COALESCE(a.role,'') AS role "
                     "FROM retours r LEFT JOIN admins a ON a.id=r.author ORDER BY r.id")]}
-
-    def owner_left(self, c, uni, role):
-        """How many admins, or coms, may still be named there: ten in all, and one whenever none is left."""
-        named = c.execute("SELECT COUNT(*) FROM admins WHERE uni=? AND role=? AND named=1", (uni, role)).fetchone()[0]
-        return max(OWNER_NAMES - named, 0 if self.active(c, uni, role) else 1)
 
     def new_uni(self, c, name, places=()):
         """A university and its places. Command line only (see --new-uni): one is opened by an update of the site,
@@ -1933,8 +2124,6 @@ class App:
         label, role = text(body.get("label", ""), 40, "nom"), body.get("role", "admin")
         if not label or role not in ROLES:
             raise Err(400, "Il manque un nom")
-        if not self.owner_left(c, uni, role):
-            raise Err(409, f"Dix {ROLES[role]} ont déjà été nommé·es : ce sont elles et eux qui votent")
         self.taken(c, uni, label, role)
         new_token = secrets.token_urlsafe(24)
         c.execute("INSERT INTO admins(uni,label,token,status,ts,role,named) VALUES(?,?,?,'active',?,?,1)",
@@ -2000,6 +2189,13 @@ ROUTES = [
      lambda app, c, r: app.team_delete(c, r.arg[0], int(r.arg[1]), r.body, r.token)),
     ("POST", rf"/api/u/({SLUG})/teams/(\d{{1,9}})/key",
      lambda app, c, r: app.team_key(c, r.arg[0], int(r.arg[1]), r.token)),
+    # the box of ideas
+    ("GET", rf"/api/u/({SLUG})/ideas", lambda app, c, r: app.ideas(c, r.arg[0], r.token)),
+    ("POST", rf"/api/u/({SLUG})/ideas", lambda app, c, r: app.idea_save(c, r.arg[0], r.body, r.token, r.ip)),
+    ("POST", rf"/api/u/({SLUG})/ideas/(\d{{1,9}})/vote", lambda app, c, r: app.idea_vote(c, r.arg[0], int(r.arg[1]), r.ip)),
+    ("POST", rf"/api/u/({SLUG})/ideas/(\d{{1,9}})/decide",
+     lambda app, c, r: app.idea_decide(c, r.arg[0], int(r.arg[1]), r.body, r.token)),
+    ("POST", rf"/api/u/({SLUG})/contact", lambda app, c, r: app.set_contact(c, r.arg[0], r.body, r.token)),
     # admins and the owner
     ("POST", rf"/api/u/({SLUG})/motions", lambda app, c, r: app.motion(c, r.arg[0], r.body, r.token)),
     ("POST", rf"/api/u/({SLUG})/join", lambda app, c, r: app.join(c, r.arg[0], r.body, r.ip)),
@@ -2088,6 +2284,8 @@ def make_handler(app, trust_proxy=False, quiet=False):
                 if method == "GET" and path == "/robots.txt":  # the classes stay out of search results: only the pages are listed
                     return self.send(200, b"User-agent: *\nDisallow: /api/u/*/state\n", "text/plain; charset=utf-8",
                                      cache="public, max-age=3600")
+                if method == "GET" and path in ("/icon.png", "/apple-touch-icon.png"):  # the logo, for a phone's home screen
+                    return self.send(200, (HERE / "icon.png").read_bytes(), "image/png", cache="public, max-age=86400")
                 font = re.fullmatch(r"/fonts/([a-z0-9-]+\.woff2)", path)
                 if method == "GET" and font and (HERE / "fonts" / font.group(1)).is_file():
                     return self.send(200, (HERE / "fonts" / font.group(1)).read_bytes(), "font/woff2",
@@ -2098,19 +2296,35 @@ def make_handler(app, trust_proxy=False, quiet=False):
                     return self.send(200, (HERE / "maj" / note.group(1)).read_bytes(),
                                      "image/jpeg" if note.group(2) == "jpg" else "application/json; charset=utf-8",
                                      cache="public, max-age=300")
+                gone = re.match(rf"/({SLUG})(/.*)?$", path)
+                if gone and gone.group(1) in app.away:  # it moved to its own server: the same page, over there
+                    if method != "GET":
+                        return self.send(404, {"error": "Page inconnue"})
+                    return self.send(302, b"", "text/plain", location=app.away[gone.group(1)] + path + (
+                        "?" + query if re.fullmatch(r"[A-Za-z0-9=&%._~+-]{1,200}", query) else ""))
                 if method == "GET" and path == "/" and query != "nouvelle":  # a single university: go straight to it
-                    unis = app.tx(app.unis)
+                    unis = app.tx(app.here)
                     if len(unis) == 1:
                         return self.send(302, b"", "text/plain", location="/" + unis[0]["id"])
                 pdf = re.fullmatch(rf"/({SLUG})/(\d{{1,9}})\.pdf", path)  # the PDF of what is at /jussieu/12
                 if method == "GET" and pdf:
                     return self.send_pdf(pdf.group(1), int(pdf.group(2)))
-                # the pages: the home, a university's wall (/jussieu), one of its texts (/jussieu/12), its calendar
-                m = re.fullmatch(rf"/(?:({SLUG})(?:/(\d{{1,9}}|calendrier|{ASM}))?)?/?", path)
+                # the calendar as a file, for a phone's own calendar: all of it, or one class
+                ics = re.fullmatch(rf"/({SLUG})/(?:calendrier|cours/(\d{{1,9}}))\.ics", path)
+                if method == "GET" and ics:
+                    try:
+                        body = app.tx(lambda c: app.ics(c, ics.group(1), int(ics.group(2)) if ics.group(2) else None))
+                    except Err as e:
+                        return self.send(e.status, {"error": e.msg})
+                    return self.send(200, body, "text/calendar; charset=utf-8", cache="public, max-age=300", more=[
+                        ("Content-Disposition", f"inline; filename=\"univpop-{ics.group(1)}.ics\"")])
+                # the pages: the home, a university's wall (/jussieu), one of its texts (/jussieu/12), its calendar, one class
+                m = re.fullmatch(rf"/(?:({SLUG})(?:/(\d{{1,9}}|calendrier|{ASM}|cours/\d{{1,9}}))?)?/?", path)
                 if method == "GET" and m:
-                    cal, asm = m.group(2) == "calendrier", m.group(2) == ASM  # its assembly: /jussieu/assemblee
+                    one = (m.group(2) or "").startswith("cours/") and int(m.group(2)[6:])  # /jussieu/cours/12: the calendar, opened on it
+                    cal, asm = m.group(2) == "calendrier" or bool(one), m.group(2) == ASM  # its assembly: /jussieu/assemblee
                     title, desc, found = app.tx(lambda c: app.head(
-                        c, m.group(1), 0 if cal or asm else int(m.group(2) or 0), cal, asm))
+                        c, m.group(1), 0 if cal or asm else int(m.group(2) or 0), cal, asm, one or 0))
                     return self.send(200, page("calendrier.html" if cal else "index.html", title, desc,
                                                listed=found and query not in ("qr", "code")), "text/html; charset=utf-8")
                 return self.send(404, {"error": "Page inconnue"})
@@ -2120,6 +2334,9 @@ def make_handler(app, trust_proxy=False, quiet=False):
                 fwd = self.headers.get("X-Forwarded-For", "") if trust_proxy else ""
                 self.ip = fwd.split(",")[-1].strip() or self.client_address[0]
                 self.body, self.query = {}, urllib.parse.parse_qs(query)
+                gone = re.match(rf"/api/u/({SLUG})/", path)
+                if gone and gone.group(1) in app.away:  # nothing of it is read or changed here any more
+                    raise Err(410, "Cette université a déménagé", url=app.away[gone.group(1)])
                 if method == "POST":
                     size = int(self.headers.get("Content-Length") or 0)
                     pdf = re.fullmatch(rf"/api/u/({SLUG})/files", path)  # a PDF, sent as it is
@@ -2203,6 +2420,52 @@ def backup(db_path, folder, keep=60):
     return out
 
 
+def export_uni(db_path, uni, out):
+    """One university taken out of this server, to start a server of its own: a copy of the database where nothing
+    of the others is left, and its PDFs beside it. Every number and every member's link stays what it was.
+    The copy has no owner: the server that opens it prints a new owner link."""
+    out = Path(out)
+    if out.exists() or out.with_suffix(".files").exists():
+        raise Err(409, f"{out} existe déjà")
+    src = sqlite3.connect(f"file:{Path(db_path).resolve()}?mode=ro", uri=True)
+    try:
+        if not src.execute("SELECT 1 FROM unis WHERE id=?", (uni,)).fetchone():
+            raise Err(404, "Université inconnue")
+        dst = sqlite3.connect(out)
+        try:
+            src.backup(dst)
+            dst.isolation_level = None
+            for (t,) in dst.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
+                cols = [r[1] for r in dst.execute(f"PRAGMA table_info({t})")]
+                if t == "unis":
+                    dst.execute("DELETE FROM unis WHERE id<>?", (uni,))
+                elif "uni" in cols:
+                    dst.execute(f"DELETE FROM {t} WHERE uni<>?", (uni,))
+                elif t == "asks":
+                    dst.execute("DELETE FROM asks")
+                elif t == "meta":
+                    dst.execute("DELETE FROM meta WHERE k<>'contacts'")
+                elif t not in ("votes", "act_votes", "sqlite_sequence"):  # a table added since: it must be sorted here first
+                    raise Err(500, f"Table inconnue : {t}")
+            dst.execute("DELETE FROM votes WHERE motion NOT IN (SELECT id FROM motions)")
+            dst.execute("DELETE FROM act_votes WHERE act NOT IN (SELECT id FROM acts)")
+            dst.execute("VACUUM")  # what was erased is not left readable in the file
+            hashes = [r[0] for r in dst.execute("SELECT hash FROM files")]
+        except BaseException:
+            dst.close()
+            out.unlink(missing_ok=True)
+            raise
+        dst.close()
+    finally:
+        src.close()
+    live, kept = Path(db_path).with_suffix(".files"), out.with_suffix(".files")
+    for h in hashes:
+        if (live / f"{h}.pdf").is_file():
+            kept.mkdir(exist_ok=True)
+            shutil.copyfile(live / f"{h}.pdf", kept / f"{h}.pdf")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--host", default="127.0.0.1")
@@ -2215,6 +2478,16 @@ def main():
                     help="add the classes of a JSON file to a university's calendar, then stop")
     ap.add_argument("--new-uni", nargs="+", metavar=("NAME", "PLACE"),
                     help="open a university with the places of its calendar, then stop: --new-uni Nanterre 'Bât. A' Pelouse")
+    ap.add_argument("--init", action="store_true",
+                    help="open the database, bring it up to date, print the owner link if it has none, then stop")
+    ap.add_argument("--link", nargs=2, metavar=("NAME", "URL"),
+                    help="list a university that lives on another server, then stop: --link Saclay https://saclay.univpop.fr")
+    ap.add_argument("--unlink", metavar="NAME", help="take it off the list, then stop")
+    ap.add_argument("--export-uni", nargs=2, metavar=("UNI", "FILE"),
+                    help="write one university alone to a new database, to start its own server, then stop")
+    ap.add_argument("--moved", nargs="+", metavar=("UNI", "URL"),
+                    help="its pages here now send people to that address, then stop (restart the site after). "
+                         "Without an address: it is back here")
     ap.add_argument("--visits", nargs="+", metavar=("UNI", "DAY=N"),
                     help="write the visitors of past days, counted elsewhere, then stop: --visits jussieu 2026-11-13=1230")
     ap.add_argument("--backup", metavar="FOLDER", help="save a dated copy of everything in this folder, then stop")
@@ -2224,7 +2497,16 @@ def main():
             raise SystemExit("Rien à sauvegarder pour l’instant")
         print(f"Sauvegarde : {backup(args.db, args.backup)}")
         return
-    app = App(args.db, reset_owner=args.reset_owner)
+    if args.export_uni:
+        try:
+            print(f"Écrit : {export_uni(args.db, *args.export_uni)}")
+        except Err as e:
+            raise SystemExit(f"Rien n’a été écrit : {e.msg}")
+        return
+    try:
+        app = App(args.db, reset_owner=args.reset_owner, first=args.new_uni)
+    except Err as e:
+        raise SystemExit(f"Rien n’a été ajouté : {e.msg}")
     if app.new_owner_key:  # new database, or --reset-owner: this is the only time the key is known
         print("\nLien propriétaire — affiché une seule fois, gardez-le secret :")
         print(f"  http://{args.host}:{args.port}/#owner={app.new_owner_key}\n", flush=True)
@@ -2234,6 +2516,24 @@ def main():
         except Err as e:
             raise SystemExit(f"Rien n’a été écrit : {e.msg}")
         print(f"{done} jour{'s' if done > 1 else ''} écrit{'s' if done > 1 else ''} pour {args.visits[0]}")
+        return
+    if args.init:
+        return
+    if app.first_made:
+        print(f"Université ajoutée : /{app.first_made}")
+        return
+    if args.link or args.unlink or args.moved:
+        try:
+            if args.link:
+                print(f"Lié : {app.tx(lambda c: app.link(c, *args.link))}")
+            if args.unlink:
+                print(f"Lien retiré : {app.tx(lambda c: app.link(c, args.unlink))}")
+            if args.moved:
+                app.tx(lambda c: app.move(c, args.moved[0], args.moved[1] if len(args.moved) > 1 else None))
+                print(f"{args.moved[0]} : " + (f"renvoie vers {args.moved[1]}" if len(args.moved) > 1 else "de retour ici")
+                      + ". Redémarrez le site : sudo systemctl restart univpop")
+        except Err as e:
+            raise SystemExit(f"Rien n’a été changé : {e.msg}")
         return
     if args.new_uni:
         try:

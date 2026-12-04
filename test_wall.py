@@ -110,7 +110,7 @@ class Reading(Base):
         s, j = self.call("GET", "/api/unis")
         self.assertEqual((s, j), (200, [{"id": "jussieu", "name": "Jussieu"}]))
         st = self.state()
-        self.assertEqual(st["uni"], {"id": "jussieu", "name": "Jussieu"})
+        self.assertEqual(st["uni"], {"id": "jussieu", "name": "Jussieu", "contact": ""})
         self.assertEqual(st["items"], [])
         self.assertIsNone(st["admin"])
         self.assertNotIn("admins", st)
@@ -304,10 +304,8 @@ class Admins(Base):
     def test_the_owner_names_the_first_coms_then_steps_back(self):
         t = self.first_admin()
         self.assertEqual(self.state(t)["admin"], {"id": 1, "label": "Ada", "role": "com"})
-        for i in range(server.OWNER_NAMES - 1):
+        for i in range(12):  # as many as the general assembly named
             self.first_admin(label=f"Com {i}")
-        s, j = self.call("POST", "/api/owner/unis/jussieu/name", {"label": "Eve", "role": "com"}, self.owner)
-        self.assertEqual(s, 409, j)
         self.assertEqual(self.call("POST", "/api/owner/unis/jussieu/first-admin", {"label": "Eve"}, "wrong")[0], 403)
         self.assertEqual(self.call("POST", "/api/owner/unis/jussieu/first-admin", {"label": ""}, self.owner)[0], 400)
         self.assertEqual(self.call("POST", "/api/owner/unis/nowhere/first-admin", {"label": "Eve"}, self.owner)[0], 404)

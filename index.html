@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#141210">
 <meta name="color-scheme" content="only light">
 <title>Univpop</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Cpath d='M17 0h15v32H7z' fill='%23cf2a1c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Cpath d='M19 0h13v32H9z' fill='%23cf2a1c'/%3E%3Cpath d='M7 5h6.500v14a2.500 2.500 0 0 0 5 0V5H25v14a9 9 0 0 1-18 0z' fill='%23fff5e6'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icon.png">
 <style>
 @font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(/fonts/anton-400.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:400;font-display:swap;src:url(/fonts/barlow-semi-condensed-400.woff2) format("woff2")}
@@ -124,6 +125,21 @@ body.adm .wall.sm .tg{top:6px;left:30px}
 #k-note{min-height:0;height:112px}
 .hp{position:absolute!important;left:-9999px;width:1px!important;height:1px;opacity:0}
 .qrb{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:auto;color:inherit}
+.unb{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:30px;height:44px;margin:0 -4px 0 -6px;color:inherit}
+.unb svg{width:22px;height:22px;stroke-width:3.4}
+.unl{display:grid;padding:6px 0 4px}
+.unl a{display:flex;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid var(--faint);font:400 28px/1.1 var(--display);text-transform:uppercase;letter-spacing:.01em;text-decoration:none;overflow-wrap:anywhere}
+.unl a:first-child{border-top:0}
+.unl a.on{color:var(--red)}
+.ideas{display:grid;gap:6px;margin-top:14px}
+.idea{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px 8px 8px;background:var(--field);border-left:10px solid var(--ink)}
+.idea.wt{border-left-color:var(--ochre)}
+.idea p{flex:1;min-width:0;margin:0;font:600 17px/1.25 var(--text);overflow-wrap:anywhere}
+.idea .iv{flex:none;display:grid;justify-items:center;align-content:center;gap:1px;width:52px;height:56px;box-shadow:inset 0 0 0 2px var(--ink);font:400 20px/1 var(--display)}
+.idea .iv svg{width:18px;height:18px;stroke-width:3.4}
+.idea .iv.on{background:var(--ink);color:var(--paper)}
+.idea .ia{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+@media(max-width:480px){.idea{flex-wrap:wrap}.idea p{flex-basis:calc(100% - 64px)}.idea .ia{flex-basis:100%}}
 
 /* the lists: everything, plainly, and a field to look for a word */
 .seek{position:relative;margin-bottom:10px}
@@ -141,6 +157,7 @@ mark{background:var(--red);color:var(--on-red)}
 .sub span{margin-left:auto;color:var(--mute)}
 .band+.sub{padding-top:12px}
 .band.law{position:static;margin-top:22px;text-decoration:none}
+.band.law+.band.law{margin-top:6px}
 .band.law span{font-size:18px;opacity:1}
 .band{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,96px));z-index:2;display:flex;align-items:center;gap:10px;min-height:44px;margin:0 calc(-1*var(--gr)) 0 calc(-1*var(--gl));padding:0 var(--gr) 0 calc(var(--gl) - 10px);border-left:10px solid var(--k,var(--ink));background:var(--ink);color:var(--paper);font:400 21px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .band span{margin-left:auto;font:600 12px var(--text);letter-spacing:.04em;opacity:.7}
@@ -440,7 +457,7 @@ const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','o
 const dlong=s=>`${DAYS[parse(s).getDay()]} ${+s.slice(8)} ${MON[+s.slice(5,7)-1]} ${s.slice(0,4)}`;
 const stamp=t=>{if(!t)return '';const d=new Date(t);return `${d.getDate()} ${MO[d.getMonth()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
-const P={plus:'<path d="M12 4v16M4 12h16"/>',check:'<path d="M4.5 12.5l5 5L19.500 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',left:'<path d="M14.500 5l-7 7 7 7"/>',right:'<path d="M9.500 5l7 7-7 7"/>',
+const P={plus:'<path d="M12 4v16M4 12h16"/>',down:'<path d="M5 9l7 7 7-7"/>',up:'<path d="M5 15l7-7 7 7"/>',check:'<path d="M4.5 12.5l5 5L19.500 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',left:'<path d="M14.500 5l-7 7 7 7"/>',right:'<path d="M9.500 5l7 7-7 7"/>',
   out:'<path d="M8 6h10v10M18 6L6 18"/>',qr:'<path d="M4.500 4.500h5v5h-5zM14.500 4.500h5v5h-5zM4.500 14.500h5v5h-5zM15 15h.01M19 15h.01M17 17.200h.01M15 19.400h.01M19 19.400h.01"/>',find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',pen:'<path d="M5 19h4L19 9l-4-4L5 15z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const web=u=>/^https?:\/\//i.test(u||'')?u:'#';     // a link only ever leads to a web address
@@ -474,7 +491,8 @@ const groupOf=()=>asks().get('g')||'';              // ?cr&g=AG étudiantes: one
 const pathOf=(f,g)=>'/'+UNI+(f==='mur'?'':f==='tout'?'?liste':'?'+f+(g?'&g='+encodeURIComponent(g):''));
 const statsOf=()=>location.search==='?stats';      // /jussieu?stats: the figures
 const teamsOf=()=>location.search==='?groupes';    // /jussieu?groupes: the working groups
-const side=()=>statsOf()||teamsOf();               // a tab of its own, neither the wall nor the lists
+const ideasOf=()=>location.search==='?idees';      // /jussieu?idees: the box of ideas
+const side=()=>statsOf()||teamsOf()||ideasOf();    // a tab of its own, neither the wall nor the lists
 const qrOf=()=>location.search==='?qr';              // /jussieu?qr: the poster
 const lawOf=()=>location.search==='?constitution';   // /jussieu/assemblee?constitution: the text itself
 const codeOf=()=>location.search==='?code';          // /jussieu?code: where a new admin types the number they were sent
@@ -516,12 +534,13 @@ async function load(){
   if(ASM)return asmLoad();
   try{
     const s=await api('GET',`/u/${UNI}/wall`);
-    uni=s.uni;db.items=s.items;db.classes=s.classes||[];me=s.admin;admin=me&&me.role==='com'?me:null;db.admins=s.admins||[];db.motions=s.motions||[];db.trash=s.trash||[];db.log=s.log||[];db.assembly=s.assembly||NOASM;db.retours=s.retours||[];db.teamsN=s.teams||0;
+    uni=s.uni;db.items=s.items;db.classes=s.classes||[];me=s.admin;admin=me&&me.role==='com'?me:null;db.admins=s.admins||[];db.motions=s.motions||[];db.trash=s.trash||[];db.log=s.log||[];db.assembly=s.assembly||NOASM;db.retours=s.retours||[];db.teamsN=s.teams||0;db.ideasN=s.ideas||0;
     if(!me&&state.tab==='adm')state.tab='page';
     state.loading=false;if(noteKind==='net')$('#note').hidden=true;
     if(!state.seen){state.seen=true;store.set('up-seen-'+UNI,s.now);countVisit()}
     refresh();
     if(teamsOf())fetchTeams();
+    if(ideasOf())fetchIdeas();
   }catch(e){
     if(e.status===404){state.loading=false;state.gone=true;render()}
     else note('Connexion impossible pour l’instant','net',0);
@@ -715,18 +734,24 @@ function fitWall(){                                 // each title as big as its 
   }
   T.filter(over).forEach(x=>x.t.classList.add('brk'));   // still too long at the smallest size: cut rather than hidden
 }
+const unb=`<button class="unb" data-a="unis" aria-label="Autres universités" aria-haspopup="dialog">${ic('down')}</button>`;   // beside the name: the other universities
 const mast=(left,right='Univpop',mid='')=>`<div class="mast">${left}${mid}<h1>${right}</h1></div>`;
 const tabTo=(f,l)=>`<a class="${!side()&&(state.filter==='mur')===(f==='mur')?'on':''}" href="${esc(pathOf(f))}" data-a="filt" data-f="${f}">${l}</a>`;
 // The tabs of a university. The constitution has no tab: it is the last line of « Ressources », and its own page (ASM)
 // shows « Ressources » as the tab it is under. There the tabs are plain links: that page is loaded apart.
-const pageTop=(more='')=>`<header class="top">${mast(`<a class="month" href="/"><span>${esc(uni.name||UNI)}</span></a>`,'Univpop',`<a class="qrb" href="/${esc(UNI)}?qr"${ASM?'':' data-a="qr"'} aria-label="QR code">${ic('qr')}</a>`)}
-  <div class="tabs">${ASM?`<a href="/${esc(UNI)}">À la une</a>`:tabTo('mur','À la une')}<a href="/${esc(UNI)}/calendrier">Calendrier</a>${ASM?`<a class="on" href="${esc(pathOf('tout'))}">Ressources</a>`:tabTo('tout','Ressources')}<a class="${!ASM&&teamsOf()?'on':''}" href="/${esc(UNI)}?groupes"${ASM?'':' data-a="teams"'}>Groupes${db.teamsN?`<b>${db.teamsN}</b>`:''}</a><a class="${!ASM&&statsOf()?'on':''}" href="/${esc(UNI)}?stats"${ASM?'':' data-a="stats"'}>Stats</a><a class="glass" href="${esc(pathOf('tout'))}"${ASM?'':' data-a="find"'} aria-label="Chercher">${ic('find')}</a></div>${more}</header>`;
+const pageTop=(more='')=>`<header class="top">${mast(`<a class="month" href="/"><span>${esc(uni.name||UNI)}</span></a>`,'Univpop',`${unb}<a class="qrb" href="/${esc(UNI)}?qr"${ASM?'':' data-a="qr"'} aria-label="QR code">${ic('qr')}</a>`)}
+  <div class="tabs">${ASM?`<a href="/${esc(UNI)}">À la une</a>`:tabTo('mur','À la une')}<a href="/${esc(UNI)}/calendrier">Calendrier</a>${ASM?`<a class="on" href="${esc(pathOf('tout'))}">Ressources</a>`:tabTo('tout','Ressources')}<a class="${!ASM&&teamsOf()?'on':''}" href="/${esc(UNI)}?groupes"${ASM?'':' data-a="teams"'}>Groupes${db.teamsN?`<b>${db.teamsN}</b>`:''}</a><a class="${!ASM&&ideasOf()?'on':''}" href="/${esc(UNI)}?idees"${ASM?'':' data-a="ideas"'}>Idées${db.ideasN?`<b>${db.ideasN}</b>`:''}</a><a class="${!ASM&&statsOf()?'on':''}" href="/${esc(UNI)}?stats"${ASM?'':' data-a="stats"'}>Stats</a><a class="glass" href="${esc(pathOf('tout'))}"${ASM?'':' data-a="find"'} aria-label="Chercher">${ic('find')}</a></div>${more}</header>`;
 function showTab(){                                   // the tab that is lit is in sight, left of the magnifier
   const r=$('.top .tabs'),on=r&&$('.on',r),g=r&&$('.glass',r);if(!on||!g)return;
   const end=on.offsetLeft+on.offsetWidth+g.offsetWidth+8;
   if(end>r.clientWidth)r.scrollLeft=end-r.clientWidth;
 }
-const MAIL='communedejussieu@gmail.com';              // the one public address, at the top of « Ressources »
+const ctBox=()=>{                                   // where to write to this university, at the top of « Ressources »: its admins set it
+  const c=uni.contact||'';if(!c)return '';
+  const h=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)?'mailto:'+c:/^(https?:\/\/)?[\w-]+(\.[\w-]+)+\/\S*$/.test(c)?(/^https?:/.test(c)?c:'https://'+c):'';
+  return h?`<a class="ct" href="${esc(h)}"${h[0]==='m'?'':' target="_blank" rel="noopener"'}><span>Nous contacter</span><b>${esc(c)}</b></a>`:`<p class="ct"><span>Nous contacter</span><b>${esc(c)}</b></p>`;
+};
+const SRC='https://github.com/chenillerapide-commits/univpop-site';   // the code of the site, public (AGPL-3.0)
 const SK='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
 const grow=()=>`<a class="grow" href="/?nouvelle"><span>Étendre Univpop à votre université populaire</span>${ic('out')}</a>`;   // another université populaire asks for its own pages
 const step=N=>N>3&&!SM?60:30;                            // how many blocks at a time: a few screens
@@ -787,11 +812,11 @@ function section(k){
 }
 function results(){
   const secs=(state.filter==='tout'?LISTS:[state.filter]).map(section).join('');
-  const law=state.filter==='tout'&&!state.q.trim()?`<a class="band law" href="/${esc(UNI)}/assemblee?constitution">Constitution<span>→</span></a>`:'';   // after every list, when nothing is searched
+  const law=state.filter==='tout'&&!state.q.trim()?`<a class="band law" href="/${esc(UNI)}/assemblee?constitution">Constitution<span>→</span></a><a class="band law" href="${SRC}" target="_blank" rel="noopener">Code source<span>↗</span></a>`:'';   // after every list, when nothing is searched
   return (secs?`<div class="cols">${secs}</div>`:'<p class="none">Rien ici</p>')+law;
 }
 function listView(){
-  return pageTop()+`<main id="main" class="narrow">${state.loading?SK:`<a class="ct" href="mailto:${MAIL}"><span>Nous contacter</span><b>${MAIL}</b></a><label class="f seek">${ic('find')}<input id="q" type="search" value="${esc(state.q)}" placeholder="Chercher" aria-label="Chercher" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+  return pageTop()+`<main id="main" class="narrow">${state.loading?SK:`${ctBox()}<label class="f seek">${ic('find')}<input id="q" type="search" value="${esc(state.q)}" placeholder="Chercher" aria-label="Chercher" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
     <nav class="chips">${TABS.map(([f,l])=>`<a class="${state.filter===f?'on':''}" href="${esc(pathOf(f))}" data-a="filt" data-f="${f}">${l}</a>`).join('')}</nav>
     <div id="res">${results()}</div>`}</main>`;
 }
@@ -927,6 +952,33 @@ async function submitTeam(f){
   }catch(e){delete btn.dataset.w;btn.classList.remove('wait');shake(btn);note(e.message||'Enregistrement impossible','',6000)}
 }
 
+/* ---------- the box of ideas (/jussieu?idees): a subject someone would like a class about, in one line. Anyone proposes one, an
+   admin accepts it; anyone says they would come (a number, once per device), and whoever can give it proposes the class. ---------- */
+const IK='up-ideas-'+UNI;                           // the subjects this device voted for
+async function fetchIdeas(){
+  try{const s=await api('GET',`/u/${UNI}/ideas`);db.ideas=s.ideas;db.iwait=s.waiting||[];db.ideasN=db.iwait.length;state.ideas=true}
+  catch{return note('Connexion impossible pour l’instant','net',0)}
+  if(ideasOf())refresh();
+}
+function ideasView(){
+  if(!state.ideas)return pageTop()+`<main id="main" class="narrow">${SK}</main>`;
+  const mine=store.get(IK)||[],give=i=>`<a class="btn out sm" href="/${esc(UNI)}/calendrier?sujet=${encodeURIComponent(i.text)}">Donner ce cours</a>`;
+  const row=(i,wait)=>`<div class="idea${wait?' wt':''}">${wait?'':`<button class="iv${mine.includes(i.id)?' on':''}" data-a="ivote" data-id="${i.id}" aria-label="Ça m’intéresse" aria-pressed="${mine.includes(i.id)}">${ic('up')}<b>${i.votes}</b></button>`}<p>${esc(i.text)}</p>
+    <div class="ia">${wait?`<button class="btn sm" data-a="iok" data-id="${i.id}">Accepter</button>`:give(i)}${boss()?`<button class="btn dg sm" data-a="idel" data-id="${i.id}">Effacer</button>`:''}</div></div>`;
+  return pageTop()+`<main id="main" class="narrow"><button class="btn go" data-a="inew">Proposer un sujet</button>
+    ${db.iwait.length?`<h2 class="sec">En attente<small>${db.iwait.length}</small></h2><div class="ideas">${db.iwait.map(i=>row(i,true)).join('')}</div><h2 class="sec">Sujets<small>${db.ideas.length}</small></h2>`:''}
+    ${db.ideas.length?`<div class="ideas">${db.ideas.map(i=>row(i)).join('')}</div>`:'<p class="none">Aucun sujet</p>'}</main>`;
+}
+async function submitIdea(f){
+  const btn=$('.go',f),t=f.elements.text.value.trim();
+  if(t.length<3){f.elements.text.closest('label').classList.add('bad');return shake(btn)}
+  if(btn.dataset.w)return;btn.dataset.w=1;btn.classList.add('wait');
+  try{
+    const r=await api('POST',`/u/${UNI}/ideas`,{text:t,website:f.elements.website.value||''});
+    closeSheet();note(r.online?'Enregistré':'Envoyé · en attente d’un admin','',5000);await fetchIdeas();
+  }catch(e){delete btn.dataset.w;btn.classList.remove('wait');shake(btn);note(e.message||'Enregistrement impossible','',6000)}
+}
+
 /* ---------- the poster: the page's address as a QR code, to print ---------- */
 async function fetchQr(){
   if(state.qr?.t===here())return;
@@ -1057,13 +1109,12 @@ function asmView(){
   if(!asm)return top(1)+`<main id="main" class="narrow">${SK}</main>`;
   if(state.atab==='law')return top(1)+`<main id="main" class="read"><div class="body law">${md(asm.law)}</div></main>`;
   const me=asm.me,n=asm.n,open=asm.acts.filter(a=>a.status==='open'),done=asm.acts.filter(a=>a.status!=='open');
-  const seats=asm.members.length+open.filter(a=>a.kind==='add').length;   // someone proposed already holds a seat
   return top(1)+`<main id="main" class="narrow">${state.link?linkBox(state.link):''}
     ${open.length?`<h2 class="sec">Votes en cours</h2>${open.map(a=>asmRow(a,'pr')).join('')}`:''}
-    <h2 class="sec">Constituant·es<small>${n} sur ${asm.max}${n>=asm.min?` · majorité à ${Math.floor(n/2)+1} · trois quarts à ${Math.ceil(n*3/4)}`:''}</small></h2>
+    <h2 class="sec">Constituant·es<small>${n}${n>=asm.min?` · majorité à ${Math.floor(n/2)+1} · trois quarts à ${Math.ceil(n*3/4)}`:''}</small></h2>
     ${asm.members.map(m=>`<div class="arow"><b>${esc(m.label)}</b>${me&&m.id===me.id?'<em>vous</em>':m.status==='invited'?'<em>code non utilisé</em>':''}</div>`).join('')}
-    ${me&&n>=asm.min?`${seats<asm.max?`<h2 class="sec">Proposer un·e constituant·e</h2>
-      <form class="form inline" id="acand" novalidate><label class="f"><span>Nom</span><input id="a-label" name="label" maxlength="40" autocomplete="off"></label><button class="btn" type="submit">Mettre au vote</button></form>`:''}
+    ${me&&n>=asm.min?`<h2 class="sec">Proposer un·e constituant·e</h2>
+      <form class="form inline" id="acand" novalidate><label class="f"><span>Nom</span><input id="a-label" name="label" maxlength="40" autocomplete="off"></label><button class="btn" type="submit">Mettre au vote</button></form>
       <h2 class="sec">Proposer un changement</h2>
       <form class="form" id="atext" novalidate><label class="f sel"><span>Article</span><select id="a-article" name="article"><option value=""></option>${asm.articles.map((t,k)=>`<option value="${k+1}"${state.article===k+1?' selected':''}>${t?`${k+1}. ${esc(t)}`:`Article ${k+1}`}</option>`).join('')}<option value="0"${state.article===0?' selected':''}>Nouvel article</option></select></label>
         <label class="f"><span>Texte</span><textarea class="sm" id="a-text" name="text" maxlength="3000">${esc(state.draft)}</textarea></label><button class="btn go" type="submit">Mettre au vote</button></form>`:''}
@@ -1100,7 +1151,7 @@ function render(){
   if(state.gone)return void($('#app').innerHTML=`<header class="top">${mast('<a class="month" href="/"><span>?</span></a>')}</header><main id="main"><p class="none">Page inconnue</p></main>`);
   const i=ITEM&&state.full?.id===ITEM&&!state.full.error?state.full:null;
   document.title=i?`${i.title} · Univpop ${uni.name}`:`Univpop · ${uni.name||UNI}`;
-  $('#app').innerHTML=ITEM?readView():codeOf()?codeView():state.tab==='adm'&&me?adminView():qrOf()?qrView():statsOf()?statsView():teamsOf()?teamsView():state.filter==='mur'?wallView():listView();
+  $('#app').innerHTML=ITEM?readView():codeOf()?codeView():state.tab==='adm'&&me?adminView():qrOf()?qrView():statsOf()?statsView():teamsOf()?teamsView():ideasOf()?ideasView():state.filter==='mur'?wallView():listView();
   document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');
   document.querySelectorAll('.chs').forEach(el=>{const n=el.querySelector('.now');el.scrollLeft=n?n.offsetLeft-el.clientWidth*.7:el.scrollWidth});   // many days slide: a chart opens on today
   showTab();fitWall();
@@ -1117,6 +1168,7 @@ function route(){                                   // the address changed (a te
   if(qrOf())fetchQr();
   if(statsOf())fetchStats();
   if(teamsOf())fetchTeams();
+  if(ideasOf())fetchIdeas();
   render();scrollTo(0,ITEM?0:state.y);
 }
 function go(path){history.pushState(null,'',path);route()}
@@ -1233,7 +1285,7 @@ async function ownerView(){
       <span class="dec"><button class="btn ${r.done?'out ':''}sm" data-a="retdone" data-id="${r.id}" data-on="${r.done?1:0}">Fait</button><button class="btn dg sm" data-a="retdel" data-id="${r.id}">Effacer</button></span></div>`).join('')}`:''}
     ${s.unis.map(u=>`<h2 class="sec">${esc(u.name)}<small>${u.admins} admin${u.admins>1?'s':''} · ${u.coms} com${u.coms>1?'s':''} · ${u.consts} constituant·e${u.consts>1?'s':''}</small></h2>
       <div class="arow"><b>/${esc(u.id)}</b><a href="/${esc(u.id)}">ouvrir</a></div>
-      ${['admin','com','const'].map(r=>u.left[r]?`<form class="form inline" data-own="first" data-uni="${esc(u.id)}" data-role="${r}" novalidate><label class="f"><span>${{admin:'Admin',com:'Com',const:'Constituant·e'}[r]} · encore ${u.left[r]}</span><input id="o-${esc(u.id)}-${r}" name="label" maxlength="40" autocomplete="off"></label><button class="btn" type="submit">Inscrire</button></form>`:'').join('')}
+      ${['admin','com','const'].map(r=>r!=='const'||u.left.const?`<form class="form inline" data-own="first" data-uni="${esc(u.id)}" data-role="${r}" novalidate><label class="f"><span>${{admin:'Admin',com:'Com',const:'Constituant·e'}[r]}${r==='const'?` · encore ${u.left.const}`:''}</span><input id="o-${esc(u.id)}-${r}" name="label" maxlength="40" autocomplete="off"></label><button class="btn" type="submit">Inscrire</button></form>`:'').join('')}
       ${u.acts.map(a=>`<div class="pr"><span class="b"><span class="k"><b>${artOf(a)} · votée</b> · ${esc(a.by)}</span><span class="tx">${esc(a.text)}</span></span><span class="dec"><button class="btn dg sm" data-a="applied" data-id="${a.id}">Appliquer</button></span></div>
       <form class="form inline" data-own="refuse" data-id="${a.id}" novalidate><label class="f"><span>Raison</span><input id="o-why-${a.id}" name="why" maxlength="300" autocomplete="off"></label><button class="btn out" type="submit">Refuser</button></form>`).join('')}`).join('')}</main>`;   // no university is opened from here: an update of the site does it (server.py --new-uni)
 }
@@ -1309,6 +1361,21 @@ const A={
   qr:()=>{state.tab='page';state.y=scrollY;go('/'+UNI+'?qr')},
   stats:()=>{state.tab='page';state.y=0;if(statsOf())scrollTo(0,0);else go('/'+UNI+'?stats')},
   teams:()=>{state.tab='page';state.y=0;if(teamsOf())scrollTo(0,0);else go('/'+UNI+'?groupes')},
+  ideas:()=>{state.tab='page';state.y=0;if(ideasOf())scrollTo(0,0);else go('/'+UNI+'?idees')},
+  inew:()=>openSheet(`<form class="form" id="idea" novalidate><h3 class="ft">Proposer · sujet</h3>
+    <label class="f big"><span>Sujet</span><input id="i-text" name="text" maxlength="140" autocomplete="off"></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn go" type="submit">Envoyer</button></form>`),
+  ivote:async(d,el)=>{                               // « I would come »: once from this device, which remembers it
+    const id=+d.id,k=store.get(IK)||[];if(k.includes(id)||el.dataset.w)return;el.dataset.w=1;
+    try{await api('POST',`/u/${UNI}/ideas/${id}/vote`,{},'');store.set(IK,[...k,id].slice(-400));await fetchIdeas()}
+    catch(e){delete el.dataset.w;note(e.message||'Connexion impossible pour l’instant','',5000)}
+  },
+  iok:d=>act(`/u/${UNI}/ideas/${+d.id}/decide`,{accept:true},fetchIdeas),
+  idel:(d,el)=>{if(arm(el,'Effacer'))act(`/u/${UNI}/ideas/${+d.id}/decide`,{accept:false},fetchIdeas)},
+  unis:async()=>{                                    // the other universities, from the arrow beside the name
+    try{const us=await api('GET','/unis');openSheet(`<nav class="unl">${us.map(u=>`<a class="${u.id===UNI?'on':''}" href="${esc(u.url||'/'+u.id+'')}">${esc(u.name)}</a>`).join('')}</nav>`)}
+    catch{note('Connexion impossible pour l’instant','',5000)}
+  },
   tnew:()=>teamSheet(),
   tedit:d=>{const t=teamOf(+d.id);if(t)teamSheet(t)},
   tmore:d=>{const y=scrollY;state.open.add(+d.id);render();scrollTo(0,y)},
@@ -1401,6 +1468,7 @@ document.addEventListener('submit',e=>{
     return act(`/u/${UNI}/assembly/acts`,{kind:'text',article:+art,text},()=>{state.draft='';state.article=null;scrollTo(0,0)});
   }
   if(f.id==='team')return submitTeam(f);
+  if(f.id==='idea')return submitIdea(f);
   if(f.id==='item')submitItem(f);
 });
 document.addEventListener('input',e=>{
@@ -1471,8 +1539,8 @@ async function boot(){
     if(location.search==='?nouvelle')return askView();
     try{
       const us=await api('GET','/unis');
-      if(us.length===1)return location.replace('/'+us[0].id);
-      $('#app').innerHTML=`${grow()}<header class="top">${mast('<span class="month"><span>Universités</span></span>')}</header><main class="plain narrow" id="main">${us.map(u=>`<a href="/${esc(u.id)}">${esc(u.name)}</a>`).join('')}</main>`;
+      const own=us.filter(u=>!u.url);if(own.length===1)return location.replace('/'+own[0].id);
+      $('#app').innerHTML=`${grow()}<header class="top">${mast('<span class="month"><span>Universités</span></span>')}</header><main class="plain narrow" id="main">${us.map(u=>`<a href="${esc(u.url||'/'+u.id)}">${esc(u.name)}</a>`).join('')}</main>`;
     }catch{note('Connexion impossible pour l’instant','net',0)}
     return;
   }

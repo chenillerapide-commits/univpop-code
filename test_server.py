@@ -146,6 +146,10 @@ class Pages(Base):
             self.assertIn(f"/fonts/{name}.woff2".encode(), self.call("GET", "/jussieu/calendrier")[1])
         self.assertEqual(self.call("GET", "/fonts/../server.py")[0], 404)
         self.assertEqual(self.call("GET", "/fonts/missing.woff2")[0], 404)
+        for p in ("/icon.png", "/apple-touch-icon.png"):  # the logo a phone puts on its home screen
+            s, body = self.call("GET", p)
+            self.assertEqual((s, body[:4]), (200, b"\x89PNG"), p)
+        self.assertIn(b'rel="apple-touch-icon" href="/icon.png"', self.call("GET", "/jussieu")[1])
         page = self.call("GET", "/jussieu/calendrier")[1]
         self.assertNotIn(b"googleapis", page)
         self.assertNotIn(b"gstatic", page)
@@ -198,26 +202,13 @@ class Owner(Base):
         self.assertEqual([u["id"] for u in self.call("GET", "/api/unis")[1]], ["jussieu"])
         self.assertEqual(self.call("GET", "/api/owner", token=self.owner)[0], 200)
 
-    def test_ten_admins_and_ten_coms_are_typed_in_and_no_more(self):
+    def test_the_owner_types_in_as_many_admins_and_coms_as_were_named(self):
         for role in ("admin", "com"):
-            for i in range(server.OWNER_NAMES):
+            for i in range(14):  # no most: the general assembly names whom it wants
                 self.assertEqual(self.name(role, f"{role} {i}", want=200) is not None, True)
-            s, j = self.call("POST", "/api/owner/unis/jussieu/name", {"label": "One more", "role": role}, self.owner)
-            self.assertEqual(s, 409, j)  # after that, they decide among themselves
         left = self.call("GET", "/api/owner", token=self.owner)[1]["unis"][0]
-        self.assertEqual((left["admins"], left["coms"], left["left"]), (10, 10, {"admin": 0, "com": 0, "const": 6}))
+        self.assertEqual((left["admins"], left["coms"], left["left"]), (14, 14, {"const": 6}))
         self.assertEqual(self.call("POST", "/api/owner/unis/jussieu/name", {"label": "X", "role": "king"}, self.owner)[0], 400)
-
-    def test_one_more_is_typed_in_only_when_none_is_left(self):
-        for i in range(server.OWNER_NAMES):
-            self.name("com", f"Com {i}")
-        self.name("com", "No", want=409)
-        c = sqlite3.connect(self.path)  # no vote empties a kind: this is the server after an accident
-        c.execute("UPDATE admins SET status='revoked'")
-        c.commit()
-        c.close()
-        self.assertIsNotNone(self.name("com", "Again"))
-        self.name("com", "And again", want=409)
 
     def test_owner_link_is_not_an_admin_link(self):
         self.assertFalse(self.is_admin(self.owner))
