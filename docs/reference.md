@@ -40,8 +40,7 @@ python3 server.py --port 8000 --db data.sqlite
 ```
 
 The first start prints the **owner link** once (`…/#owner=…`). Keep it secret.
-The owner chooses nobody: a general assembly of the people concerned names the first members of a university (article 7),
-and the owner's screen is where they are typed in, to give each a link: as many admins and coms as were named, and the
+The first members of a university are typed in on the owner's screen, to give each a link: as many admins and coms as were named, and the
 first six constituants. It shows the requests of other universités populaires,
 and applies or refuses each change an assembly voted. It opens no university: an update does (see below). It does not vote. Lost it? Restart once with `--reset-owner` to get a new one.
 
@@ -145,7 +144,7 @@ of one university is nothing in another.
 - **Where the constitution is found**: the last line of « Ressources », and printed in full at the end of « Membres » (on the wall's side).
 - **Constituant** (personal link `…/jussieu/assemblee#const=…`): 6 at least, no most. Someone may be a constituant
   and also an admin or a com: they then have two links, one for each.
-- **The first six** are named by the general assembly and typed in on the owner's screen, and none after.
+- **The first six** are typed in on the owner's screen, and none after.
   Under six, the assembly decides nothing.
 - **Coming in**, in two steps. A constituant proposes a name and gets the usual number to pass on (typed at
   `…/jussieu/assemblee?code`). The assembly votes, at the majority. Then the admins and the coms of the university

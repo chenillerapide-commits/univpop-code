@@ -43,7 +43,7 @@ If it fails, the address does not point to the server yet: wait, then try again.
 
 ## 4. Name the first members
 
-Open the owner link. Type the names your general assembly chose: admins (calendar), coms (wall),
+Open the owner link. Type the names of the first members: admins (calendar), coms (wall),
 six constituants. Each name gets a personal link to hand over.
 What comes next: [how-it-works.md](how-it-works.md).
 

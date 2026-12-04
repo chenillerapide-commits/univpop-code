@@ -64,7 +64,7 @@ class Base(unittest.TestCase):
         return j["token"]
 
     def name(self, role, label, uni="jussieu", want=200):
-        """The owner types in an admin or a com the general assembly chose; returns their link token."""
+        """The owner types in one of the first admins or coms; returns their link token."""
         s, j = self.call("POST", f"/api/owner/unis/{uni}/name", {"label": label, "role": role}, self.owner)
         self.assertEqual(s, want, j)
         return j.get("token")
@@ -204,7 +204,7 @@ class Owner(Base):
 
     def test_the_owner_types_in_as_many_admins_and_coms_as_were_named(self):
         for role in ("admin", "com"):
-            for i in range(14):  # no most: the general assembly names whom it wants
+            for i in range(14):  # no most
                 self.assertEqual(self.name(role, f"{role} {i}", want=200) is not None, True)
         left = self.call("GET", "/api/owner", token=self.owner)[1]["unis"][0]
         self.assertEqual((left["admins"], left["coms"], left["left"]), (14, 14, {"const": 6}))

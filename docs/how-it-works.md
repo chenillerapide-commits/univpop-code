@@ -12,7 +12,7 @@ No accounts. Each member has a **personal link**: it is their password.
 | **Admins** | Keep the calendar: accept or refuse what is proposed. |
 | **Coms** | Keep the wall: announcements, links, minutes, articles. |
 | **Constituants** | Form the assembly, the only body that changes the constitution. |
-| **Owner** | Keeps the server. Types in the first members named by the general assembly, applies the voted changes to the constitution. Does not vote. |
+| **Owner** | Keeps the server. Types in the first members, applies the voted changes to the constitution. Does not vote. |
 
 Nobody is both an admin and a com.
 

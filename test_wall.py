@@ -304,7 +304,7 @@ class Admins(Base):
     def test_the_owner_names_the_first_coms_then_steps_back(self):
         t = self.first_admin()
         self.assertEqual(self.state(t)["admin"], {"id": 1, "label": "Ada", "role": "com"})
-        for i in range(12):  # as many as the general assembly named
+        for i in range(12):  # as many as wanted
             self.first_admin(label=f"Com {i}")
         self.assertEqual(self.call("POST", "/api/owner/unis/jussieu/first-admin", {"label": "Eve"}, "wrong")[0], 403)
         self.assertEqual(self.call("POST", "/api/owner/unis/jussieu/first-admin", {"label": ""}, self.owner)[0], 400)

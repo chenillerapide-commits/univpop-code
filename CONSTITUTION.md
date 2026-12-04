@@ -37,7 +37,7 @@ Chaque université populaire forme son microcosme, indépendamment de l'extérie
 
 ## 7
 
-Le ou la propriétaire tient le serveur et ne vote pas. Une assemblée générale constituée des concernés nomme les six premier·es constituant·es et, dans chaque université, des admins et des coms.
+Le ou la propriétaire tient le serveur et ne vote pas.
 
 Le propriétaire applique toute révision votée et ne change aucune règle sans vote. Son refus, motivé et public, n'est permis que pour ce qui est impossible à implémenter, menace l'anonymat ou est contraire à la loi. Tenant le serveur, iel n'y est tenu·e que par sa parole.
 

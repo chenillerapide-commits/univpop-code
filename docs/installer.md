@@ -43,7 +43,7 @@ Si ça échoue, l'adresse ne pointe pas encore vers le serveur : attends, puis r
 
 ## 4. Nommer les premiers membres
 
-Ouvre le lien propriétaire. Tape les noms choisis par votre assemblée générale : admins (calendrier),
+Ouvre le lien propriétaire. Tape les noms des premiers membres : admins (calendrier),
 coms (mur), six constituant·es. Chaque nom reçoit un lien personnel à lui remettre.
 La suite : [fonctionnement.md](fonctionnement.md).
 

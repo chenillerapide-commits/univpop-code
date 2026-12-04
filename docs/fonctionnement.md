@@ -12,7 +12,7 @@ Pas de compte. Chaque membre a un **lien personnel** : c'est son mot de passe.
 | **Admins** | Tiennent le calendrier : acceptent ou refusent ce qui est proposé. |
 | **Coms** | Tiennent le mur : annonces, liens, comptes rendus, articles. |
 | **Constituant·es** | Forment l'assemblée, qui seule change la constitution. |
-| **Propriétaire** | Tient le serveur. Tape les premiers membres nommés par l'AG, applique les changements votés de la constitution. Ne vote pas. |
+| **Propriétaire** | Tient le serveur. Tape les premiers membres, applique les changements votés de la constitution. Ne vote pas. |
 
 Personne n'est admin et com à la fois.
 

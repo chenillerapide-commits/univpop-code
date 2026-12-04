@@ -1313,7 +1313,7 @@ async function ownerSubmit(f){
   try{
     if(f.dataset.own==='first'){
       const label=v.label.trim();if(!label)return shake($('.btn',f));
-      const c=f.dataset.role==='const';                 // whom the general assembly chose: up to ten admins and ten coms, the first six constituants
+      const c=f.dataset.role==='const';                 // the first members: admins, coms, the first six constituants
       const r=await api('POST',`/owner/unis/${f.dataset.uni}/${c?'assembly':'name'}`,{label,role:f.dataset.role},OWNER);
       state.link={label,url:`${location.origin}/${f.dataset.uni}${c?'/assemblee':''}#${r.role}=${r.token}`,active:true};
     }else if(f.dataset.own==='refuse'){                 // a voted change the owner will not apply: only with the reason

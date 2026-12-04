@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS files(uni TEXT NOT NULL, hash TEXT NOT NULL, size INT
 CREATE TABLE IF NOT EXISTS admins(id INTEGER PRIMARY KEY AUTOINCREMENT, uni TEXT NOT NULL, label TEXT NOT NULL,
   token TEXT NOT NULL UNIQUE, status TEXT NOT NULL, ts INTEGER NOT NULL, code TEXT, code_until INTEGER,
   role TEXT NOT NULL DEFAULT 'admin', named INTEGER NOT NULL DEFAULT 0);
--- admins.role: admin (the calendar) | com (the wall). named: chosen by the general assembly, typed in by the owner.
+-- admins.role: admin (the calendar) | com (the wall). named: typed in by the owner.
 -- motions.body: who votes on it, the admins or the coms.
 -- motions.kind: add (target = the pending admin) | revoke (target = an active admin)
 CREATE TABLE IF NOT EXISTS motions(id INTEGER PRIMARY KEY AUTOINCREMENT, uni TEXT NOT NULL, kind TEXT NOT NULL,
@@ -193,7 +193,7 @@ ROLES = {"admin": "admins", "com": "coms"}
 ACROSS = {"admin": (1, 3), "com": (2, 3)}  # who votes: the share of them that is needed
 FLOOR = {"admin": 4, "com": 6}  # a kind never shrinks below this: at that number or under it, nobody of it is revoked
 # The assembly of a university alone changes its constitution. Six constituants at least: under six it decides
-# nothing, and at six nobody leaves it. Twelve at most. The general assembly names the first six; a text changes
+# nothing, and at six nobody leaves it. Twelve at most. The owner types in the first six; a text changes
 # with three quarters of them.
 ASM_MIN = 6  # an assembly has no most: as many constituants as it elects
 ASM_TEXT = 3000  # letters of a proposal: it fits in a short message even with every letter escaped
@@ -2036,7 +2036,7 @@ class App:
         return max(ASM_MIN - c.execute("SELECT COUNT(*) FROM consts WHERE uni=? AND named=1", (uni,)).fetchone()[0], 0)
 
     def owner_const(self, c, uni, body, token):
-        """The general assembly names the first six constituants of a university; the owner types them in (article 7)."""
+        """The owner types in the first six constituants of a university."""
         self.need_owner(c, token)
         self.uni(c, uni)
         label = text(body.get("label", ""), 40, "nom")
@@ -2117,7 +2117,7 @@ class App:
         return len(rows)
 
     def owner_name(self, c, uni, body, token):
-        """A university starts: the general assembly names up to ten admins and ten coms, and the owner types them in.
+        """A university starts: the owner types in its first admins and coms.
         After that, they vote among themselves."""
         self.need_owner(c, token)
         self.uni(c, uni)
