@@ -2,6 +2,29 @@
 
 *English: [guide.en.md](guide.en.md)*
 
+<details>
+<summary><b>Je sais comment m'y prendre</b></summary>
+
+| | |
+|---|---|
+| Système | Ubuntu 24.04, 1 cœur, 1 Go |
+| DNS | `A` → IP du serveur |
+| Code | `git clone https://github.com/chenillerapide-commits/univpop-site` |
+| Installer | `sudo bash univpop-site/deploy/install.sh ADRESSE "Nom" "Lieu" "Lieu"` |
+| HTTPS | `sudo certbot --nginx --redirect -d ADRESSE` |
+| Lien propriétaire | fin de l'installation, une seule fois |
+| Mettre à jour | `sudo bash ~/univpop-site/deploy/update.sh` |
+| Nouveau lien propriétaire | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --reset-owner --init` |
+| Lister une autre université | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --link "Nom" https://…` |
+| La retirer | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --unlink "Nom"` |
+| Programme | `/opt/univpop` |
+| Données | `/var/lib/univpop/data.sqlite`, `/var/lib/univpop/data.files/` |
+| Sauvegardes | `/var/lib/univpop/backups/`, toutes les 6 h |
+| Service | `univpop` (systemd), `127.0.0.1:8000`, derrière nginx |
+| Journal | `sudo journalctl -u univpop` |
+| Ports | 80, 443 |
+</details>
+
 Une heure, quelques euros par mois. Aucune connaissance demandée : copie chaque commande, appuie sur Entrée,
 attends qu'elle finisse.
 

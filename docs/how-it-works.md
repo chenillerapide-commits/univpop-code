@@ -2,6 +2,32 @@
 
 *Français : [fonctionnement.md](fonctionnement.md)*
 
+<details>
+<summary><b>I know what I am doing</b></summary>
+
+| | | |
+|---|---|---|
+| Admins | calendar | floor 4 |
+| Coms | wall | floor 6 |
+| Constituants | constitution | floor 6 |
+| Owner | server | does not vote |
+
+| | |
+|---|---|
+| Identity | personal link |
+| Admin, com in | majority of their group |
+| Admin, com out | majority of their group |
+| Admins → remove a com | 1/3 of the admins |
+| Coms → remove an admin | 2/3 of the coms |
+| Constituant in | majority of the assembly, then of the admins, then of the coms |
+| Constituant out | majority of the admins and of the coms |
+| Entry code | 12 digits, 7 days, single use |
+| Changing the constitution | one article, 3/4 of the assembly |
+| Applied by | owner |
+| Refusal allowed | impossible to implement, anonymity, law |
+| Changing the code | fork, AGPL-3.0, `NOTICE` kept, `deploy/update.sh` |
+</details>
+
 No accounts. Each member has a **personal link**: it is their password.
 
 ## Who does what

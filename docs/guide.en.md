@@ -2,6 +2,29 @@
 
 *Français : [guide.md](guide.md)*
 
+<details>
+<summary><b>I know what I am doing</b></summary>
+
+| | |
+|---|---|
+| System | Ubuntu 24.04, 1 core, 1 GB |
+| DNS | `A` → server IP |
+| Code | `git clone https://github.com/chenillerapide-commits/univpop-site` |
+| Install | `sudo bash univpop-site/deploy/install.sh ADDRESS "Name" "Place" "Place"` |
+| HTTPS | `sudo certbot --nginx --redirect -d ADDRESS` |
+| Owner link | end of the install, once only |
+| Update | `sudo bash ~/univpop-site/deploy/update.sh` |
+| New owner link | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --reset-owner --init` |
+| List another university | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --link "Name" https://…` |
+| Remove it | `sudo -u univpop python3 /opt/univpop/server.py --db /var/lib/univpop/data.sqlite --unlink "Name"` |
+| Program | `/opt/univpop` |
+| Data | `/var/lib/univpop/data.sqlite`, `/var/lib/univpop/data.files/` |
+| Backups | `/var/lib/univpop/backups/`, every 6 h |
+| Service | `univpop` (systemd), `127.0.0.1:8000`, behind nginx |
+| Log | `sudo journalctl -u univpop` |
+| Ports | 80, 443 |
+</details>
+
 One hour, a few euros a month. No knowledge needed: copy each command, press Enter, wait for it to finish.
 
 The ▸ lines are special cases: click one only if it concerns you.

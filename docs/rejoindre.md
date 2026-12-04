@@ -2,6 +2,17 @@
 
 *English: [join.md](join.md)*
 
+<details>
+<summary><b>Je sais comment m'y prendre</b></summary>
+
+| | |
+|---|---|
+| Demande | [univpop.fr/?nouvelle](https://univpop.fr/?nouvelle) |
+| À donner | nom voulu, IPv4 du serveur |
+| Résultat | `nom.univpop.fr` `A` → IP |
+| Ensuite | [guide.md](guide.md) |
+</details>
+
 Ton université peut avoir une adresse comme `saclay.univpop.fr`, sur ton propre serveur.
 
 1. Loue ton serveur et note son adresse IP.

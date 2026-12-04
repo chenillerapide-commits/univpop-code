@@ -2,6 +2,32 @@
 
 *English: [how-it-works.md](how-it-works.md)*
 
+<details>
+<summary><b>Je sais comment m'y prendre</b></summary>
+
+| | | |
+|---|---|---|
+| Admins | calendrier | plancher 4 |
+| Coms | mur | plancher 6 |
+| Constituant·es | constitution | plancher 6 |
+| Propriétaire | serveur | ne vote pas |
+
+| | |
+|---|---|
+| Identité | lien personnel |
+| Entrée admin, com | majorité de son groupe |
+| Sortie admin, com | majorité de son groupe |
+| Admins → retirer un com | 1/3 des admins |
+| Coms → retirer un admin | 2/3 des coms |
+| Entrée constituant·e | majorité de l'assemblée, puis des admins, puis des coms |
+| Sortie constituant·e | majorité des admins et des coms |
+| Code d'entrée | 12 chiffres, 7 jours, un seul usage |
+| Changer la constitution | un article, 3/4 de l'assemblée |
+| Application | propriétaire |
+| Refus permis | impossible à implémenter, anonymat, loi |
+| Changer le code | fork, AGPL-3.0, `NOTICE` gardé, `deploy/update.sh` |
+</details>
+
 Pas de compte. Chaque membre a un **lien personnel** : c'est son mot de passe.
 
 ## Qui fait quoi
