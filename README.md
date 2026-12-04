@@ -1,5 +1,8 @@
 # Univpop
 
+### ▶ [Installer Univpop pour ton université : le guide pas à pas](docs/installer.md)
+### ▶ [Install Univpop for your university: the step-by-step guide](docs/install.md)
+
 *Français : [README.fr.md](README.fr.md)*
 
 The site of the universités populaires: for each university a wall, a calendar of classes anyone can propose,
@@ -23,7 +26,7 @@ sudo bash univpop-site/deploy/install.sh your.address "Name of your university" 
 sudo certbot --nginx --redirect -d your.address
 ```
 
-- Step by step, from nothing: [docs/install.md](docs/install.md)
+- **Step by step, from nothing: [docs/install.md](docs/install.md)**
 - Who does what, and how the rules change: [docs/how-it-works.md](docs/how-it-works.md)
 - An address in univpop.fr: [docs/join.md](docs/join.md)
 - Update: `sudo bash ~/univpop-site/deploy/update.sh`
